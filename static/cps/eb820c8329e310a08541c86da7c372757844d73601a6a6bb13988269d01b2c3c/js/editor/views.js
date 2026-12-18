@@ -12,6 +12,7 @@ import { keyValid } from "../codeplug/kv.js";
 import { kindRow, kindName, offeredKinds } from "../codeplug/modes.js";
 import { KEY_ALGS, validKeyHex, setKind } from "../codeplug/channelmodes.js";
 import { specField } from "./modefields.js";
+import { networkColumns, channelNetworkColumns, channelNetworkFields, networksShown } from "./networksview.js";
 
 // --- Parsers shared by the columns and the forms ---
 
@@ -192,8 +193,8 @@ const refLabel = (v, t) => (v == null ? "" : typeof v === "number" ? t("editor.m
 
 // The columns Bulk Edit can set: every editable one but the name and number, which must differ per record. None on a
 // table whose members are edited in its own dialog (zones, RX lists): Bulk Edit isn't offered there
-export function bulkColumns(table, m, t, { rows = [], ...opts } = {}) {
-	const out = columns(table, m, t, opts).filter((c) => c.readOnly !== true && c.key !== "name" && c.key !== "number");
+export function bulkColumns(table, m, t, { rows = [], cols = null, ...opts } = {}) {
+	const out = (cols ?? columns(table, m, t, opts)).filter((c) => c.readOnly !== true && c.key !== "name" && c.key !== "number");
 	if (table !== "channels" || rows.length === 0 || m.rt950 || String(opts.features || "").includes("RT950_CPS")) return out;
 	const first = rows[0];
 	const token = first.kind ? kindRow(first.kind)?.token.toLowerCase() : first.mode;
@@ -288,8 +289,12 @@ export function columns(table, m, t, { features = null } = {}) {
 				set: (r, v) => { if (!isLowFm(r)) rxOnlySet(r, v); },
 			},
 			rt950 ? col("allSkip", "editor.rt950.skip", "bool", (r,k,v)=>{r.allSkip=r.zoneSkip=!!v;}) : col("zoneSkip", "editor.col.zone_skip", "bool", bool),
+			// a channel's network, prefix and default talkgroup: only in a codeplug with networks (dmr-networks.md 10)
+			...(networksShown(m) ? channelNetworkColumns(m, t) : []),
 		];
 	}
+	case "networks":
+		return networkColumns(m, t);
 	case "zones":
 		return [
 			col("name", "editor.col.name", "text", name(LIMITS.name)(t)),
@@ -560,8 +565,12 @@ export function channelForm(m, t, { features = null } = {}) {
 			set: (r, id) => { if (plainDmr(r)) r.dmrPrivacyKey = id ?? 0; },
 		}),
 		dmr(sel("aliasTs1", "editor.col.alias_ts1", () => aliasOptions(t))),
+		// P25's Soft ID (p25.md 4.2): the text bit of the talker alias for timeslot 1, on a conventional P25 channel
+		{ key: "softId", label: t("editor.ctab.soft_id"), type: "bool", help: t("editor.ctab.soft_id_help"), show: (r) => r.kind === 2,
+			get: (r) => (r.aliasTs1 & 2) !== 0, set: (r, v) => { if (r.kind === 2) r.aliasTs1 = v ? r.aliasTs1 | 2 : r.aliasTs1 & ~2; } },
 		dmr(sel("aliasTs2", "editor.col.alias_ts2", () => aliasOptions(t))),
 		dmr(chk("noBeep", "editor.col.no_beep")),
+		...channelNetworkFields(m, t),
 		{ group: t("editor.form.scan") },
 		chk("zoneSkip", "editor.col.zone_skip"),
 		chk("allSkip", "editor.col.all_skip"),

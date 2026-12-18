@@ -12,6 +12,7 @@ import { LIMITS, POWER_NAMES, CALL_TYPES, DMR_PRIV, validDtmf, FM_SQUELCH_OPEN }
 import { newChannel, newContact, remove, assignNumbers, applyLowFm, listenBand } from "./model.js";
 import { setKind } from "./channelmodes.js";
 import { dstarCallValid } from "./mode_dstar.js";
+import { validYsfRoom } from "./mode_ysf.js";
 import { KINDS, kindName } from "./modes.js";
 import { destinationOk } from "./mode_m17.js";
 import { SCRAMBLER_KIND } from "./mode_nxdn.js";
@@ -547,6 +548,10 @@ export const TABLES = {
 			ysfDevCol(),
 			ysfDgidCol("RX DG-ID", "rxDgid", ["Receive DG-ID"]),
 			ysfDgidCol("TX DG-ID", "txDgid", ["Transmit DG-ID"]),
+			ysfCol("YSF Room ID", "room", ["WIRES-X Room", "WIRES-X Room ID", "YSF Room"], (p) => p.room ?? "", (r, s) => {
+				if (s && !validYsfRoom(s)) throw new Bad("bad_value", { value: s, allowed: "a five-digit WIRES-X room ID" });
+				r.params = { ...r.params, room: s };
+			}),
 			ysfDestCol(),
 			dstarCol("D-STAR URCALL", "ur", ["URCALL"]),
 			dstarCol("D-STAR RPT1", "rpt1", ["RPT1"]),

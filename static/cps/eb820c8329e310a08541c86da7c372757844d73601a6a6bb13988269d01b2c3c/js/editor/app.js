@@ -28,6 +28,9 @@ import { holdChannels, canPasteChannels, planChannelPaste } from "./channelclipb
 import { History } from "./undo.js";
 import { bulkColumns, columns, channelForm, formDialog, membersDialog, refLabel, parseAreaKey } from "./views.js";
 import { systemsTab, systemsShown, modeSettingsPart, keyringPart } from "./modesview.js";
+import { networkForm, blankNetwork, importDefinitions, importDmrGateway } from "./networksview.js";
+import { NET_MAX } from "../codeplug/networks.js";
+import { CHANNEL_TABS, shownTabs, inTab, tabById, tabColumns, newChannelOfTab } from "./channeltabs.js";
 import { drawBootPreview, BOOT_PREVIEW_WIDTH, BOOT_PREVIEW_HEIGHT } from "./bootpreview.js";
 import { syncModes, withoutSecrets } from "../codeplug/channelmodes.js";
 import { openFile, saveBytes, secretFreeBytes, settingsForWrite, isRestrictedSnapshot, writeBaseline, tftpBytes, datedName, FileError, imageFrom, saveDraft, loadDraft, clearDraft } from "./files.js";
@@ -38,10 +41,11 @@ import { initReporting, reportedLine } from "../report.js";
 import { updateFor } from "../flasher/version.js";
 
 // Keep common adapters for reconnect, and let the user select any vendor on first connection.
-const TABS = ["radio", "channels", "zones", "contacts", "rxLists", "dtmfContacts", "aprs", "systems", "iddb", "problems"];
-const TABLE_MAX = { channels: LIMITS.channels, zones: LIMITS.zones, contacts: LIMITS.contacts, rxLists: LIMITS.rxLists, dtmfContacts: LIMITS.dtmfContacts, aprs: LIMITS.aprs };
+const TABS = ["radio", "channels", "zones", "contacts", "rxLists", "dtmfContacts", "aprs", "systems", "networks", "iddb", "problems"];
+const TABLE_MAX = { channels: LIMITS.channels, zones: LIMITS.zones, contacts: LIMITS.contacts, rxLists: LIMITS.rxLists, dtmfContacts: LIMITS.dtmfContacts, aprs: LIMITS.aprs, networks: NET_MAX };
 
 const S = {
+	chanTab: "all",	// the Channels tab's mode tab (channeltabs.js)
 	model: null,
 	history: new History(),
 	fileName: "codeplug",
@@ -146,7 +150,7 @@ function refresh() {
 	const counts = {
 		channels: S.model.channels.length, zones: S.model.zones.length, contacts: S.model.contacts.length,
 		rxLists: S.model.rxLists.length, dtmfContacts: S.model.dtmfContacts.length, aprs: S.model.aprs.length,
-		systems: S.model.systems?.length || 0, iddb: S.model.iddb?.count || 0, problems: p.length,
+		systems: S.model.systems?.length || 0, networks: S.model.networks?.length || 0, iddb: S.model.iddb?.count || 0, problems: p.length,
 	};
 	// the Systems tab only where a mode that has systems is offered, or the codeplug has systems
 	tabs.replaceChildren(...TABS.filter((k) => (!rt950Context() || !["rxLists", "dtmfContacts", "aprs", "systems", "iddb"].includes(k) || S.model[k]?.length) && (k !== "systems" || systemsShown(S.model, features()))).map((k) => {
@@ -212,14 +216,20 @@ function renderView(p) {
 	if (tab === "iddb") return view.replaceChildren(extensions.iddbTab(api()));
 	if (tab === "systems") return view.replaceChildren(systemsTab(api(), features()));
 	if (tab === "problems") return view.replaceChildren(problemsTab(p));
+	// the Channels tab: All, or one mode's channels with its own columns (channeltabs.js)
+	const sub = tab === "channels" ? tabById(S.chanTab) : null;
+	const key = sub ? `channels/${sub.id}` : tab;
+	const rowsOf = () => (sub ? S.model.channels.filter((c) => inTab(sub, c)) : S.model[tab]);
 	// a table: keep the grid (focus, sort, selection) when only its rows changed
-	if (S.grid && S.grid.table === tab) {
-		S.grid.g.setRows(S.model[tab]);
+	if (S.grid && S.grid.table === key) {
+		S.grid.modes?.replaceChildren(...channelTabButtons());
+		S.grid.g.setRows(rowsOf());
 		S.grid.update();
 		return;
 	}
 	const g = new Grid({
-		columns: columns(tab, S.model, t, { features: features() }), rows: S.model[tab], t, empty: t(`editor.empty.${tab}`),
+		columns: sub ? tabColumns(sub.id, S.model, t, { features: features() }) : columns(tab, S.model, t, { features: features() }),
+		rows: rowsOf(), t, empty: sub && sub.id !== "all" ? t("editor.ctab.empty", { mode: t(`editor.ctab.${sub.id}`) }) : t(`editor.empty.${tab}`),
 		onChange: (row, col, value) => {
 			let err = null;
 			change(t("editor.undo.edit"), () => {
@@ -229,25 +239,34 @@ function renderView(p) {
 			return err;
 		},
 		onSelect: () => S.grid?.update(),
-		onOpen: tab === "channels" || tab === "zones" || tab === "rxLists" ? (r) => openRecord(tab, r) : null,
-		onShortcut: tab === "channels" ? (key) => {
+		onOpen: tab === "channels" || tab === "zones" || tab === "rxLists" || tab === "networks" ? (r) => openRecord(tab, r) : null,
+		onShortcut: tab === "channels" && sub.id === "all" ? (key) => {
 			if (key === "x" || key === "c") return stageChannels(g, key === "x");
 			if (key === "v") return pasteChannels(g);
 			return false;
 		} : null,
 	});
-	g.filter = S.filter[tab] || "";
+	g.filter = S.filter[key] || "";
 	g.render();
 	const filter = h("input", { type: "search", class: "ed-filter", placeholder: t("editor.filter"), "aria-label": t("editor.filter"), value: g.filter,
 		oninput: (e) => {
-			S.filter[tab] = e.target.value;
+			S.filter[key] = e.target.value;
 			g.setFilter(e.target.value);
 		} });
 	const actions = h("div", { class: "ed-actions" });
 	const update = () => actions.replaceChildren(...tableActions(tab, g));
-	S.grid = { table: tab, g, update };
+	const modes = sub ? h("div", { class: "ed-subtabs ctab-bar", role: "tablist", "aria-label": t("editor.ctab.label") }, ...channelTabButtons()) : null;
+	S.grid = { table: key, g, update, modes };
 	update();
-	view.replaceChildren(h("div", { class: "ed-bar" }, actions, filter), g.el);
+	view.replaceChildren(...(modes ? [modes] : []), h("div", { class: "ed-bar" }, actions, filter), g.el);
+}
+
+// The Channels tab's mode tabs, each with its count
+function channelTabButtons() {
+	return shownTabs(S.model).map((x) => h("button", {
+		type: "button", role: "tab", "aria-selected": String(S.chanTab === x.id), class: "ctab",
+		onclick: () => { S.chanTab = x.id; S.grid = null; refresh(); },
+	}, t(`editor.ctab.${x.id}`), h("span", { class: "ed-count" }, String(S.model.channels.filter((c) => inTab(x, c)).length))));
 }
 
 function tableActions(tab, g) {
@@ -255,12 +274,15 @@ function tableActions(tab, g) {
 	const hasTarget = g.targets().length > 0;
 	const full = S.model[tab].length >= tableMax(tab);
 	const numbered = tab !== "zones";
+	// a mode tab shows some channels only: no reordering there (moves, inserts, paste, renumber are on All)
+	const modeTab = tab === "channels" && S.chanTab !== "all";
+	const bulkCols = modeTab ? { cols: tabColumns(S.chanTab, S.model, t, { features: features() }) } : {};
 	const out = [
 		// first, so it sits above the row checkboxes it acts on; not on a table with nothing it can set (zones, RX lists)
-		bulkColumns(tab, S.model, t, { features: features() }).length ? button(sel.length ? t("editor.bulk_edit_n", { n: sel.length }) : t("editor.bulk_edit"), () => bulkSet(tab, g), { disabled: sel.length < 2 }) : null,
+		bulkColumns(tab, S.model, t, { features: features(), ...bulkCols }).length ? button(sel.length ? t("editor.bulk_edit_n", { n: sel.length }) : t("editor.bulk_edit"), () => bulkSet(tab, g), { disabled: sel.length < 2 }) : null,
 		button(t("editor.add"), () => addRecord(tab, g), { disabled: full }),
 		button(t("editor.duplicate"), () => duplicate(tab, g), { disabled: full || !hasTarget }),
-		...(tab === "channels" ? [
+		...(tab === "channels" && !modeTab ? [
 			...["above", "below"].map((side) => button(t("editor.channels.insert_" + side), () => insertChannel(g, side),
 				{ disabled: full || !g.view[g.focus.row], quiet: true })),
 			button(t("editor.channels.cut"), () => stageChannels(g, true), { disabled: !hasTarget, quiet: true }),
@@ -268,15 +290,25 @@ function tableActions(tab, g) {
 			button(t("editor.channels.paste_before"), () => pasteChannels(g), { disabled: !canPasteChannels(S.model, S.channelClipboard), quiet: true }),
 		] : []),
 		button(t("editor.delete"), () => del(tab, g), { disabled: !hasTarget, danger: true }),
-		button(t("editor.move_up"), () => move(tab, g, -1), { disabled: !hasTarget, quiet: true }),
-		button(t("editor.move_down"), () => move(tab, g, 1), { disabled: !hasTarget, quiet: true }),
+		...(modeTab ? [button(t("editor.ctab.show_all"), () => showInAll(g.targets()[0]), { disabled: !hasTarget, quiet: true })] : [
+			button(t("editor.move_up"), () => move(tab, g, -1), { disabled: !hasTarget, quiet: true }),
+			button(t("editor.move_down"), () => move(tab, g, 1), { disabled: !hasTarget, quiet: true })]),
 	].filter(Boolean);
-	if (numbered) out.push(button(t("editor.renumber"), () => renumber(tab), { quiet: true }));
+	if (numbered && !modeTab) out.push(button(t("editor.renumber"), () => renumber(tab), { quiet: true }));
+	if (tab === "networks") out.push(button(t("editor.net.import_toml"), () => importDefinitions(api())), button(t("editor.net.import_gateway"), () => importDmrGateway(api())));
 	out.push(...extensions.tableActions(tab, api()));
 	return out;
 }
 
 // --- Table actions ---
+
+// A channel of a mode tab, found on All (where its place in the order shows)
+function showInAll(row) {
+	S.chanTab = "all";
+	S.grid = null;
+	refresh();
+	if (row) S.grid?.g.focusRow(row);
+}
 
 function stageChannels(g, cut) {
 	const rows = g.targets();
@@ -323,11 +355,12 @@ function blank(tab) {
 		return `${base} ${i}`;
 	};
 	switch (tab) {
-	case "channels": return newChannel({ name: n(t("editor.new.channel")) });
+	case "channels": return newChannelOfTab(S.model, S.chanTab, { name: n(t("editor.new.channel")) });
 	case "contacts": return newContact({ name: n(t("editor.new.contact")), id: 9 });
 	case "zones": return { name: n(t("editor.new.zone")), channels: [] };
 	case "rxLists": return { number: null, name: n(t("editor.new.rx_list")), contacts: [] };
 	case "dtmfContacts": return { number: null, name: n(t("editor.new.dtmf")), code: "0" };
+	case "networks": return blankNetwork(S.model, t);
 	case "aprs": return { number: null, name: "APRS", ssid: 7, lat: 0, lon: 0, path1: "WIDE1-1", path2: "", symTable: "/", symCode: ">", comment: "", txHz: 0, baud300: false, useFixed: false, qsy: false, silent: false, ambiguity: 0 };
 	}
 }
@@ -401,7 +434,8 @@ function renumber(tab) {
 
 function bulkSet(tab, g) {
 	const rows = g.selection();
-	const cols = bulkColumns(tab, S.model, t, { features: features(), rows });
+	const modeTab = tab === "channels" && S.chanTab !== "all";
+	const cols = bulkColumns(tab, S.model, t, { features: features(), rows, ...(modeTab ? { cols: tabColumns(S.chanTab, S.model, t, { features: features() }) } : {}) });
 	if (!cols.length) return;
 	const pickCol = h("select", { id: "bulk-field" }, ...cols.map((c, i) => h("option", { value: String(i) }, c.label)));
 	const slot = h("div", { class: "form-row" });
@@ -462,6 +496,8 @@ function openRecord(tab, r) {
 	} else if (tab === "zones") {
 		membersDialog(t("editor.zone_title", { name: r.name }), r.channels, [...S.model.channels].sort((a, b) => a.number - b.number), LIMITS.zoneChannels, t,
 			(c) => `${c.number} · ${c.name}`, (list) => change(t("editor.undo.edit"), () => (r.channels = list)));
+	} else if (tab === "networks") {
+		formDialog(t("editor.net.title", { name: r.name }), networkForm(S.model, t), r, t, (work) => change(t("editor.undo.edit"), () => Object.assign(r, work)));
 	} else if (tab === "rxLists") {
 		membersDialog(t("editor.rx_list_title", { name: r.name }) + " · " + t("editor.p25.list_scope"), r.contacts, S.model.contacts.filter((c) => c.type === "group"), LIMITS.rxListContacts, t,
 			(c) => `${c.name} (${c.id})`, (list) => change(t("editor.undo.edit"), () => (r.contacts = list)));
@@ -750,6 +786,7 @@ function problemsTab(p) {
 	const rows = p.map((x) => {
 		const what = x.item ? (x.item.number ? `${t(`editor.tab.${x.table}`)} ${x.item.number} · ${x.item.name}` : `${t(`editor.tab.${x.table}`)} · ${x.item.name}`) : t(`editor.tab.${x.table === "general" ? "radio" : x.table}`);
 		const go = x.item ? button(t("editor.problems.show"), () => {
+			if (x.table === "channels") S.chanTab = "all";	// every channel is on All
 			show(x.table);
 			S.grid?.g.focusRow(x.item);
 		}, { quiet: true }) : button(t("editor.problems.show"), () => show(x.table === "general" ? "radio" : x.table), { quiet: true });
