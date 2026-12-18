@@ -20,7 +20,6 @@ STATIC = ROOT / "static"
 PAGES = [
     "index.html", "flash/index.html", "codeplug/index.html",
     "en/index.html", "en/flash/index.html", "en/codeplug/index.html",
-    "ru/flash/index.html", "ja/flash/index.html", "ko/flash/index.html",
     "flash/radtel.js", "flash/rt1000/index.html", "flash/rt1000/text.js", "flash/rt1000/app.js", "flash/rt1000/protocol.js",
     "flash/rt950/index.html", "flash/rt950/text.js", "flash/rt950/app.js", "flash/rt950/style.css",
 ]
