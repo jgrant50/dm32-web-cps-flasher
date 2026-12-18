@@ -27,6 +27,7 @@ EXPORT_LIST = re.compile(r'^export\s*\{([^}]*)\};?\s*$', re.M)
 STYLES = re.compile(r'<link rel="stylesheet" href="[^"]*css/([^"?]+)\?v=[^"]*">')
 SCRIPTS = re.compile(r'<script type="module" src="[^"]*js/((?:editor/)?(?:app|site)\.js)\?v=[^"]*"></script>')
 PWA_SCRIPT = re.compile(r'<script type="module" src="[^"]*js/pwa\.js\?v=[^"]*"></script>\s*')
+NAVY_NAV = re.compile(r'<script src="[^"]*js/navy-nav\.js\?v=[^"]*"></script>')
 PWA_ROW = re.compile(r'<p class="page-actions">.*?</p>\s*', re.S)
 OTHER_LINKS = re.compile(r'<link rel="(?:icon|apple-touch-icon|manifest|alternate)"[^>]*>\s*')
 
@@ -157,6 +158,8 @@ def page(lang):
     # the bundle takes the editor script's place: after the page's inline i18n JSON, as the module it replaces ran
     html = SCRIPTS.sub("", html, count=1)
     html = SCRIPTS.sub(lambda m: f"<script>\n{js}\n</script>", html, count=1)
+    nav = (ROOT / "static/js/navy-nav.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+    html = NAVY_NAV.sub(lambda m: f"<script>\n{nav}\n</script>", html, count=1)
     html = OTHER_LINKS.sub("", html)
     html = PWA_SCRIPT.sub("", html)
     html = PWA_ROW.sub("", html)
