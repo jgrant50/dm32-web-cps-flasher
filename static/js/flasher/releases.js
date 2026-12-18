@@ -2,17 +2,23 @@
 
 import { languages, validLanguageImage } from "./languages.js?v=033f32d810";
 
-const SYNCED_RELEASE_ROOT = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
+// A second catalog read alongside the site's own: the newer of the two wins for each radio, and its images are
+// downloaded from there (for a site that serves a repository's main branch while Pages is still deploying it).
+// None here: this site serves only the firmware it hosts. setReleaseMirror(url) turns it on (the tests use it).
+let releaseMirror = null;
+export function setReleaseMirror(url) {
+	releaseMirror = url || null;
+}
 
 function catalogRoots(root) {
 	const local = ["localhost", "127.0.0.1", "[::1]"].includes(globalThis.location?.hostname);
-	return local ? [root] : [root, SYNCED_RELEASE_ROOT];
+	return local || !releaseMirror ? [root] : [root, releaseMirror];
 }
 
 async function readCatalog(root, name, fresh) {
 	const query = fresh ? `?check=${Date.now()}` : "";
 	const res = await fetch(`${root}data/${name}${query}`, {
-		cache: fresh || root === SYNCED_RELEASE_ROOT ? "no-store" : "no-cache",
+		cache: fresh || root === releaseMirror ? "no-store" : "no-cache",
 		signal: AbortSignal.timeout(4500),
 	});
 	if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);

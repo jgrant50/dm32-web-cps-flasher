@@ -12,8 +12,7 @@ To pick firmware and set up automatic digital receive, see the [per-radio table,
 - **Codeplug editor** (`en/codeplug/`): FM, AM, DMR, P25, NXDN and P25 trunked channels, AES-256 keys, zones, contacts
   and the ID database. It reads and writes the radio or saves files (.bin, CSV, qdmr YAML).
 
-With this project's firmware running and the radio switched on normally, **Read from Radio** also recognizes the
-Baofeng DM-36 over a programming cable, and the Baofeng DM-1701 and TYT MD-UV390 (5 W and 10 W Plus) over USB.
+The site supports the Baofeng DM-32UV only.
 
 Both tools have a practice mode that needs no radio: `en/flash/#sim=dm32-stock` (DM-32UV on stock firmware),
 `en/flash/#sim=dm32` (on RadioFoundry) and `en/codeplug/#sim`.
@@ -28,16 +27,13 @@ Both tools have a practice mode that needs no radio: `en/flash/#sim=dm32-stock` 
 
 ## P25 when installing or updating
 
-On the DM-32UV and DM-36, **P25 Phase 2** is the experimental profile the flasher offers by default when it is
+On the DM-32UV, **P25 Phase 2** is the experimental profile the flasher offers by default when it is
 available. It also receives P25 Phase 1. To compare **Install** and **Update**, check the selected profile and the full
-version when it finishes. The `-p25p2` suffix marks the image with TDMA voice. **Full** keeps DMR call repeat and, on
-the DM-36, M17. You can change profile from **Update**.
+version when it finishes. The `-p25p2` suffix marks the image with TDMA voice. **Full** keeps DMR call repeat. You can change
+profile from **Update**.
 
-P25 Phase 1 echo compensation is on automatically in the P25 profiles of
-[DM32](https://github.com/donttellmeimcute/DM32-nxdn-p25/commit/3ee1a6abc2a8c3526ecbd24df56886e49f9ba23c),
-[DM36](https://github.com/donttellmeimcute/DM36-firmware/commit/fe11e45fd8cb6c6e35f140213afc1be0d8af3859) and
-[TYT MD-UV380/390](https://github.com/donttellmeimcute/MD-UV390-firmware/commit/4472443df28444a91b30a9f494b0af4e01582804)
-from those revisions on. The codeplug needs no change. It works on the discriminator audio. The improvement was
+P25 Phase 1 echo compensation is on automatically in the P25 profiles from
+[this revision](https://github.com/donttellmeimcute/DM32-nxdn-p25/commit/3ee1a6abc2a8c3526ecbd24df56886e49f9ba23c) on. The codeplug needs no change. It works on the discriminator audio. The improvement was
 checked with simulated echoes and may vary by simulcast site.
 
 The editor shows **P25 ADP (ARC4-40)** when the firmware advertises `P25_ADP`. On P25 trunked channels with that key,
@@ -64,23 +60,6 @@ after a disconnect protects the RFKV settings. The rest of the codeplug is progr
 - The DM-32UV programming cable. The flasher and the editor accept the RT Systems USB-K4Y USB ID (`2100:9E5D`). Close
   the editor before opening the same port in the flasher.
 - The site must be served over `https://` or from `localhost` (Web Serial does not work on `file://`).
-
-## DM-36 codeplug over Bluetooth (experimental)
-
-With a DM36-firmware build that includes the Bluetooth driver, switch the radio on normally and select
-**Settings → Connections → Host port → Bluetooth**. In the web editor, change **Radio connection** from
-**USB / cable** to **DM36 Bluetooth (experimental)**, click **Read from Radio** and pick **ET25SE_BLE** in the browser's
-chooser. You can then edit and write the codeplug with the same editor. The browser must offer Web Bluetooth and the
-site must be opened over HTTPS or localhost; if it isn't available, the editor says so and you can use the cable. Keep
-the radio nearby and the page open during the transfer.
-
-The connection is a temporary choice: both the radio and the editor start on **Cable**. The service does not require
-authenticated pairing, so other nearby devices can connect while it is enabled. When you're done, click
-**Disconnect Bluetooth** and set the radio back to **Host port → Cable**.
-
-This option transfers codeplug data only. Firmware installation and recovery still use the cable, and it does not
-enable headset audio or PTT over Bluetooth. Automated tests cover the transfer and disconnects with a simulated
-device; the full connection still needs verifying on a physical DM-36.
 
 ## DM-32UV update mode
 
@@ -150,58 +129,20 @@ with its optional manifest.
 Install logging and sending reports and files to the RadioFoundry backend are disabled. "Report a problem" only
 downloads the report so you can attach it to an issue.
 
-### Baofeng DM-1701 (experimental)
-
-Under **Install**, choose **Baofeng DM-1701** to install over USB DFU. The port includes FM, DMR, P25, NXDN, YSF, M17
-and D-STAR, plus APRS, CW, Monitor Scan and satellite tracking. The DM-1701 lacks the hardware for airband AM and
-broadcast FM. Boot, audio and RF on a physical radio are still pending. See the
-[port's guide and source](firmware/dm1701/source/README.md).
-
-### TYT MD-UV390 (experimental)
-
-The **Install** picker offers the **MD-UV390 (5 W)** and the **MD-UV390 Plus (10 W)**. Each card loads its own image from
-`firmware/uv390/` and requires the manifest to declare its power. Check the label on the radio before installing over
-USB DFU. Tests on a physical radio are pending. See the
-[port's source and install guide](https://github.com/donttellmeimcute/MD-UV390-firmware).
-
-### Radtel RT-950 Pro (experimental)
-
-Firmware installation and recovery use the BTF protocol in the separate
-[RT-950 Pro installer](https://donttellmeimcute.github.io/RT-950-Pro-Web-Flasher/) (choose
-**Select Digital Firmware (Experimental)**), which needs an internet connection. The installer checks the BTF file's
-SHA-256 before allowing the install.
-
-This build derives from Hertzz58's firmware and is distributed under
-[GPL-3.0](https://github.com/Hertzz58/Radtel-RT950-Pro-Firmware/blob/6c4d419b71eba8e227d9c0de322a51bbb1b755fc/LICENSE).
-The [corresponding source and build instructions](https://github.com/donttellmeimcute/RT-950-Pro-Web-Flasher/blob/main/firmware/README.md)
-include the source revision and the experimental build's patch. Flashing and RF operation still need testing on a
-physical radio.
-
-With the build that advertises **RT950_CPS**, the main **Codeplug Editor** can read and write the RT-950 Pro. Switch the
-radio on normally and leave **VFO & CH → Digital UART = Off**; the diagnostic UART does not allow a CPS session.
-Connect the programming cable, open the **Codeplug Editor**, choose **USB / cable** and click **Read from Radio**. Edit
-**Radio**, **Channels**, **Contacts** and **Zones**; use **Write to Radio** and review the confirmation before the
-transfer. Save a `.bin` to also keep the three VFOs and the RT-950's own fields. No other editor is needed.
-
-The adapter supports 990 channels, 990 contacts, 10 zones of 80 channels, per-mode identities, three VFOs and a
-power-on channel. On a YSF channel the form lets you choose **DN (V/D Mode 2)** or **VW**, and the RX and TX DG-IDs.
-Digital TX uses calibrated LOW power and a 60-second limit. M17, P25, YSF DN/VW and D-STAR are simplex; DMR also allows
-split repeater frequencies. Options the firmware does not implement are rejected before the write starts: encryption,
-trunking, RX group lists, APRS, downloadable ID databases and D-STAR repeater routes.
-
-The native configuration is saved atomically in two banks of internal flash and verified by reading it back.
-**The first read shows the initial native configuration; it does not import the factory CPS channels.** The first
-write activates the configuration created here. Calibration, fonts and the factory codeplug in SPI flash are kept.
-Older firmware without `RT950_CPS` must be updated first. The editor uses its own versioned configuration protocol,
-not RadioFoundry's flash addresses. See [RT-950 CPS compatibility and protocol](docs/rt950-cps.md).
-
 ## Updating the image when there is a new build
 
-The `Sync firmware` action checks the DM32-nxdn-p25 release every 15 minutes. It checks the SHA-256 of the firmware and
-of the CPS ZIP, matches the version and image the editor declares, and tests the codeplug before publishing both in
+The flasher reads its firmware list (`data/releases.json`) and every image only from this site.
+
+The `Sync firmware` action checks the latest release of
+[jgrant50/DM32-nxdn-p25](https://github.com/jgrant50/DM32-nxdn-p25) (`FIRMWARE_REPO` at the top of
+`.github/workflows/sync-firmware.yml`) every 15 minutes. A release needs the firmware images and manifests,
+`SHA256SUMS`, `dm32-codeplug-editor.zip` and `dm32-languages.zip`; until one has the language packs, the site keeps the
+firmware it has.
+
+For each DM-32 release, the sync checks the SHA-256 of the firmware and of the CPS ZIP, matches the version and image the editor declares, and tests the codeplug before publishing both in
 the same commit. It also regenerates the downloadable editor and the PWA cache. If the firmware is already installed,
 the digest in `data/cps-release.json` detects a pending CPS. The editor pages load the release's modules from
-`static/cps/<sha256>/js/`. The Bluetooth layer is applied after the ZIP is verified: `digest` keeps that file's SHA-256
+`static/cps/<sha256>/js/`. The site's editor changes are applied after the ZIP is verified: `digest` keeps that file's SHA-256
 and `editor_digest` identifies the resulting modules, including the local changes.
 
 You can start the sync from Actions › Sync firmware. To request it from the firmware repository, set `FLASHER_TOKEN`
@@ -226,7 +167,7 @@ By hand:
    This copies the image and its manifest to `firmware/dm32/` (removing the old ones), rewrites `data/releases.json`
    and `firmware/dm32/SHA256SUMS`, and refuses if the manifest is not for the DM-32, says it includes the codec, or the
    image does not match.
-3. Also publish the corresponding source code at <https://github.com/donttellmeimcute/DM32-nxdn-p25> (GPL).
+3. Also publish the corresponding source code at <https://github.com/jgrant50/DM32-nxdn-p25> (GPL).
 
 After changing pages or static files, run `python tools/make_pwa.py` to rebuild the service worker, and
 `python tools/offline_zip.py` if the codeplug editor page changed.

@@ -7,7 +7,6 @@ import { initialLanguage, languages, localizedRelease, matchesLanguage } from ".
 import { hasNoScreen } from "../static/js/flasher/radiotop.js";
 import { verify } from "../static/js/flasher/manifest.js";
 import { localBuildCommand, moduleOmissions, customFirmwareRelease } from "../static/js/flasher/custommodes.js";
-import { prepareImage } from "../flash/rt1000/protocol.js";
 
 const read = path => readFileSync(new URL("../" + path, import.meta.url));
 const json = path => JSON.parse(read(path));
@@ -18,11 +17,6 @@ const { radios } = json("data/radios.json");
 
 test("all localized images pass the same model, codec and memory checks as base releases", async () => {
 	const fb = json("data/flash-boards.json");
-	const dm36 = json("data/flash-dm36.json");
-	Object.assign(fb.boards, dm36.boards);
-	Object.assign(fb.c7000.boards, dm36.c7000.boards);
-	fb.c7000.profiles.push(...dm36.c7000.profiles);
-	Object.assign(fb.c7000.codec_maps, dm36.c7000.codec_maps);
 	for (const base of releases) {
 		const radio = radios.find(r => r.id === base.board);
 		assert.ok(radio);
@@ -64,26 +58,6 @@ test("no implicit fallback on missing packs or changed source releases", () => {
 	assert.throws(() => localBuildCommand(new Set(), "bad"));
 });
 
-test("all Radtel images match their declared model, language and digest", () => {
-	for (const board of ["rt950","rt1000"]) {
-		const root = "firmware/" + board + "/";
-		const table = json(root + "languages.json");
-		const digests = new Set();
-		for (const code of codes) {
-			const m = table[code];
-			const bytes = read(root+m.file);
-			assert.equal(m.board, board+"pro");
-			assert.equal(m.language,code);
-			assert.equal(m.file, board+"-"+code+(board==="rt950"?".btf":".bin"));
-			assert.equal(bytes.length,m.size);
-			assert.equal(createHash("sha256").update(bytes).digest("hex"),m.sha256);
-			if (board === "rt1000") prepareImage(bytes);
-			digests.add(m.sha256);
-		}
-		assert.equal(digests.size, codes.length);
-	}
-});
-
 test("the custom picker reaches every mode combination in every language", () => {
 	const dm32 = releases.filter(r => r.board === "dm32");
 	for (const entry of dm32.filter(r => r.variant.startsWith("modes-"))) {
@@ -100,7 +74,6 @@ test("the flasher page is English only", () => {
 	const messages = JSON.parse(html.match(/id="i18n">(.*?)<\/script>/)[1]);
 	assert.ok(html.includes('<html lang="en"'));
 	assert.ok(!html.includes("hreflang="));
-	for (const board of ["rt950", "rt1000"]) assert.ok(!html.includes(board + "/?lang="));
 	for (const [key, value] of Object.entries(messages)) assert.equal(typeof value, "string", key);
 });
 
@@ -116,4 +89,15 @@ test("every legal DM32 digital-mode selection has a prebuilt image in each langu
 		for (const code of codes)
 			assert.equal(localizedRelease(selected, code, packs, "")?.language, code, selected.variant + " " + code);
 	}
+});
+
+test("the site offers only the DM-32", () => {
+	assert.deepEqual(radios.map((r) => r.id), ["dm32"]);
+	assert.deepEqual([...new Set(releases.map((r) => r.board))], ["dm32"]);
+	assert.deepEqual([...new Set(Object.values(packs).map((p) => p.board))], ["dm32"]);
+	const html = read("en/flash/index.html").toString();
+	for (const other of ["DM-36", "DM-1701", "MD-UV390", "MD-9600", "MD-380", "RT-950", "RT-1000", "flash/rt950", "flash/rt1000"])
+		assert.ok(!html.includes(other), other);
+	const app = read("static/js/flasher/app.js").toString();
+	assert.ok(!app.includes("rt950Card") && !app.includes("flash-dm36.json"));
 });

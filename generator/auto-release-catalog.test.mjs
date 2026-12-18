@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
-import { loadReleaseCatalog } from "../static/js/flasher/releases.js";
+import { loadReleaseCatalog, setReleaseMirror } from "../static/js/flasher/releases.js";
 
 const load = path => readFile(new URL("../" + path, import.meta.url));
 const json = async path => JSON.parse(await load(path));
@@ -37,6 +37,8 @@ for (const radio of radios) {
 
 const pages = "https://flasher.example/";
 const main = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
+// the tests below read two catalogs; the site itself reads only its own (releases.js)
+setReleaseMirror(main);
 const release = (board, git_time, variant = "full") => ({ board, git_time, variant });
 const from = (entry, releaseRoot) => ({ ...entry, releaseRoot });
 const catalog = (releases) => ({ ok: true, json: async () => ({ releases }) });

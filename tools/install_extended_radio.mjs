@@ -11,7 +11,6 @@ assert.ok(directory, "Specify the directory of downloaded Extended radio images 
 const json = (path) => JSON.parse(readFileSync(path, "utf8"));
 const { radios } = json("data/radios.json");
 const registry = json("data/flash-boards.json");
-Object.assign(registry.boards, json("data/flash-dm36.json").boards);
 const workflow = readFileSync(".github/workflows/extended-radio.yml", "utf8");
 const catalog = {};
 const files = new Map();
@@ -20,7 +19,7 @@ const sources = new Set();
 
 for (const [profile, suffix] of [["extended-fm", "-xfm"], ["extended-tx", "-xtx"]]) {
 	catalog[profile] = {};
-	for (const id of ["dm32", "dm36", "mduv390-5w", "mduv390-10w"]) {
+	for (const id of ["dm32"]) {
 		const { flash } = radios.find((r) => r.id === id);
 		const folder = join(directory, profile + "-" + flash.board);
 		const power = flash.fixed_options?.POWER;
@@ -57,6 +56,6 @@ writeFileSync(output + "/SOURCE.txt", [
 	"Corresponding source for the extended radio images", ...sources, "",
 	"Build recipe and the FM-only DM32 stack adjustment in this repository",
 	".github/workflows/extended-radio.yml", "tools/dm32-extended-stack.patch",
-	"Licenses and notices in firmware/LICENSES, firmware/dm32, firmware/dm36 and firmware/uv390.", "",
+	"Licenses and notices in firmware/LICENSES and firmware/dm32.", "",
 ].join("\n"));
 writeFileSync("data/extended-radio.json", JSON.stringify(catalog, null, 2) + "\n");

@@ -91,6 +91,9 @@ def main(man_paths):
 
 # The footer's stamp ("Changelog · <site git> · <site build time>") stayed at the last site build, so after a firmware
 # sync every page still showed the old date: it names the firmware the site offers instead, with that build's time
+# the firmware repository whose releases the site installs (.github/workflows/sync-firmware.yml FIRMWARE_REPO)
+FIRMWARE_REPO = os.environ.get("FIRMWARE_REPO", "jgrant50/DM32-nxdn-p25")
+
 STAMP = re.compile(r'(<p class="build-stamp">.*?</a>) · [^<]* · <time datetime="[^"]*">[^<]*</time></p>')
 
 
@@ -103,7 +106,7 @@ def stamp_home(text, root, entry):
 	links = {
 		"image": root + entry["image"],
 		"manifest": root + entry["manifest"],
-		"notes": "https://github.com/donttellmeimcute/DM32-nxdn-p25/releases/tag/v" + entry["version"],
+		"notes": "https://github.com/" + FIRMWARE_REPO + "/releases/tag/v" + entry["version"],
 	}
 	for key, value in fields.items():
 		pattern = rf'(id="fw-{key}">)[^<]*'
@@ -131,7 +134,8 @@ def stamp_pages(entry):
 		stamped, n = STAMP.subn(lambda m: m[1] + stamp, text)
 		if n > 1:
 			sys.exit("%s: more than one build stamp" % page)
-		if page in ("index.html", "en/index.html"):
+		# the home page's firmware card, where the page has one (the redesigned home has none)
+		if page in ("index.html", "en/index.html") and 'id="fw-version"' in stamped:
 			stamped = stamp_home(stamped, "../" if page.startswith("en/") else "", entry)
 		if stamped != text:
 			with open(path, "w", encoding="utf-8", newline="\n") as f:

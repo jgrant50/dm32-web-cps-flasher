@@ -8,7 +8,9 @@ import {
 	phase2Omissions, preferredFirmwarePreset,
 } from "../static/js/flasher/custommodes.js";
 import { localizedRelease, matchesLanguage } from "../static/js/flasher/languages.js";
-import { loadFirmwareCatalog, loadReleaseCatalog } from "../static/js/flasher/releases.js";
+import { loadFirmwareCatalog, loadReleaseCatalog, setReleaseMirror } from "../static/js/flasher/releases.js";
+// a second catalog for the tests of reading two sources; the site itself reads only its own
+const MIRROR = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
 
 const normalFeatures = "FM,DMR,P25,P25_TRUNK,NXDN,YSF,M17,DSTAR,APRS,MDC1200,RSSI_GRAPH,MONITOR_SCAN,CW,DMR_REPLAY";
 const full = (board) => ({ board, variant: "full", features: normalFeatures, git_time: 30 });
@@ -76,8 +78,10 @@ test("custom module selection does not silently exchange DMR replay for Phase 2"
 });
 
 test("a same-commit Phase 2 publication reaches the picker while Pages is still deploying", async (t) => {
+	setReleaseMirror(MIRROR);
+	t.after(() => setReleaseMirror(null));
 	const pages = "https://flasher.example/";
-	const raw = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
+	const raw = MIRROR;
 	t.mock.method(globalThis, "fetch", async (url) => ({ ok: true, json: async () => ({ releases:
 		url.startsWith(pages) ? [full("dm32"), full("dm36")]
 			: [full("dm32"), phase2("dm32"), full("dm36"), phase2("dm36")],
@@ -94,8 +98,10 @@ const request = app.match(/async function requestBuild\(redraw\) \{[\s\S]*?\n\}/
 const select = app.slice(app.indexOf("const extendedProfiles ="), app.indexOf("function resetFirmwareChoice()"));
 
 test("DM-36 Update keeps Phase 2 and all languages when Pages still has 6bb69e2c", async (t) => {
+	setReleaseMirror(MIRROR);
+	t.after(() => setReleaseMirror(null));
 	const pages = "https://flasher.example/";
-	const main = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
+	const main = MIRROR;
 	const old = { ...phase2("dm36"), version: "6bb69e2c-p25p2", sha256: "a".repeat(64) };
 	const current = { ...old, version: "15deae57-p25p2", sha256: "b".repeat(64), git_time: 31 };
 	const codes = ["es", "en", "ru", "ja", "ko"];
@@ -139,6 +145,8 @@ test("DM-36 Update keeps Phase 2 and all languages when Pages still has 6bb69e2c
 });
 
 test("a missing Pages language index uses the matching index and binaries on main", async (t) => {
+	setReleaseMirror(MIRROR);
+	t.after(() => setReleaseMirror(null));
 	const pages = "https://flasher.example/";
 	const base = { ...full("dm36"), version: "bringup-15deae57", sha256: "e".repeat(64) };
 	t.mock.method(globalThis, "fetch", async (url) => {
@@ -150,7 +158,7 @@ test("a missing Pages language index uses the matching index and binaries on mai
 	const { releases, languageImages } = await loadFirmwareCatalog(pages);
 	assert.equal(releases[0].releaseRoot, pages);
 	const image = localizedRelease(releases[0], "es", languageImages, pages);
-	assert.equal(image.releaseRoot, "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/");
+	assert.equal(image.releaseRoot, MIRROR);
 });
 
 test("choosing Full after the default keeps Full through a fresh catalog and image verification", async () => {
@@ -211,8 +219,10 @@ test("both languages explain the experimental default, setup and omitted modes",
 });
 
 test("Full in English remains available when Pages only has some of this release's languages", async (t) => {
+	setReleaseMirror(MIRROR);
+	t.after(() => setReleaseMirror(null));
 	const pages = "https://flasher.example/";
-	const main = "https://raw.githubusercontent.com/donttellmeimcute/dm32-web-cps-flasher/main/";
+	const main = MIRROR;
 	const base = { ...full("dm32"), version: "current", sha256: "a".repeat(64) };
 	const image = { sha256: "b".repeat(64), size: 123 };
 	const pack = languages => ({ [base.sha256]: { ...base, languages } });
@@ -232,4 +242,17 @@ test("Full in English remains available when Pages only has some of this release
 	raw = { [base.sha256]: { ...base, version: "older", languages: { en: image } } };
 	const mismatch = await loadFirmwareCatalog(pages);
 	assert.equal(localizedRelease(base, "en", mismatch.languageImages, pages), undefined);
+});
+
+test("the site reads the firmware catalog and language index only from itself", async (t) => {
+	const pages = "https://flasher.example/";
+	const base = { ...full("dm32"), version: "current", sha256: "a".repeat(64) };
+	const requests = [];
+	t.mock.method(globalThis, "fetch", async (url) => {
+		requests.push(url);
+		return { ok: true, json: async () => (url.includes("releases.json") ? { releases: [base] } : {}) };
+	});
+	const { releases } = await loadFirmwareCatalog(pages);
+	assert.deepEqual(requests.map((url) => url.split("?")[0]), [pages + "data/releases.json", pages + "data/firmware-languages.json"]);
+	assert.equal(releases[0].releaseRoot, pages);
 });
