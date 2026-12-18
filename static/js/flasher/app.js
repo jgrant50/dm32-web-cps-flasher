@@ -62,7 +62,7 @@ import { showBetaNotice } from "./beta.js?v=c16ffd9bbf";
 import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=c16ffd9bbf";
 import { languages, initialLanguage, localizedRelease, matchesLanguage } from "./languages.js?v=033f32d810";
 import { loadFirmwareCatalog } from "./releases.js?v=827afb9c73";
-import { SATELLITE_PRESET, availableModules, customFirmwareRelease, hasDstarGaussianTx, hasSatelliteTle, isPhase2Release, isStandardPreset, localBuildCommand, moduleEnabled, moduleMissingDependency, moduleOmissions, phase2Omissions, preferredFirmwarePreset } from "./custommodes.js?v=f0f56bccb1";
+import { SATELLITE_PRESET, availableModules, customFirmwareRelease, hasDstarGaussianTx, isPhase2Release, isStandardPreset, localBuildCommand, moduleEnabled, moduleMissingDependency, moduleOmissions, phase2Omissions, preferredFirmwarePreset } from "./custommodes.js?v=f0f56bccb1";
 import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=c16ffd9bbf";
 import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=c16ffd9bbf";
 import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=c16ffd9bbf";
@@ -1002,10 +1002,13 @@ async function connectForUpdate(status) {
 		? "p25-phase2" : S.current.preset || p.version?.preset;
 	S.firmware = null;
 	S.build = null;
-	const preferred = preferredFirmwarePreset(firmwareReleases(), r.id, installedPreset, p.features, p.version?.release);
+	// Satellite TLE is not offered on this site: a radio running the satellite preset is moved to Full.
+	let preferred = preferredFirmwarePreset(firmwareReleases(), r.id, installedPreset, p.features, p.version?.release);
+	if (preferred === SATELLITE_PRESET) preferred = "full";
 	if (preferred === "custom" && !S.radio.flash.experimental) {
 		S.firmwarePreset = "custom";
 		S.omittedModules = moduleOmissions(S.current.off, p.features);
+		S.omittedModules.add("satellite");
 	} else {
 		S.firmwarePreset = preferred === "custom" ? preferredFirmwarePreset(firmwareReleases(), r.id) : preferred;
 	}
@@ -1283,11 +1286,9 @@ function radioLanguagePicker(redraw) {
 
 function firmwarePresetPicker(redraw) {
 	const releases = firmwareReleases();
-	const fullTle = releases.some((r) => firmwarePresetId(r) === "full" && hasSatelliteTle(r));
 	const presets = [...new Set(releases
 		.filter((release) => release.variant !== "p25-phase2" || isPhase2Release(release))
-		.filter((release) => release.variant !== SATELLITE_PRESET || hasSatelliteTle(release))
-		.map(firmwarePresetId).filter((id) => isStandardPreset(id) || id === "network" || id === SATELLITE_PRESET || id === S.firmwarePreset))];
+		.map(firmwarePresetId).filter((id) => id !== SATELLITE_PRESET && (isStandardPreset(id) || id === "network" || id === S.firmwarePreset)))];
 	if (!S.radio.flash.experimental) presets.push("custom");
 	return h("label", { class: "form-row" },
 		h("span", {}, t("flash.preset.label")),
@@ -1296,7 +1297,7 @@ function firmwarePresetPicker(redraw) {
 			resetFirmwareChoice();
 			redraw();
 		} }, presets.map((id) => h("option", { value: id, selected: id === S.firmwarePreset },
-			tOr(`flash.preset.${id}`, id) + (id === "full" && fullTle ? " · Satellite TLE" : "")))));
+			tOr(`flash.preset.${id}`, id)))));
 }
 
 function firmwarePresetNotice() {
@@ -1309,11 +1310,6 @@ function firmwarePresetNotice() {
 		paragraphs.push(h("p", {}, t("flash.phase2.receive")));
 		if (omitted.length) paragraphs.push(h("p", {}, t("flash.phase2.omits", { names: omitted.join(", ") })));
 		paragraphs.push(h("p", {}, t("flash.phase2.setup")));
-	}
-	if (hasSatelliteTle(release)) {
-		paragraphs.push(h("p", {}, t(release.variant === SATELLITE_PRESET ? "flash.tle.lean" : "flash.tle.enabled")));
-	} else if (release?.board === "dm32" && firmwareReleases().some(hasSatelliteTle)) {
-		paragraphs.push(h("p", {}, t("flash.tle.disabled")));
 	}
 	if (hasDstarGaussianTx(release)) paragraphs.push(h("p", {}, t("flash.dstar.gaussian_tx")));
 	return paragraphs.length ? h("div", { class: "notice info" }, ...paragraphs) : null;
@@ -1329,7 +1325,7 @@ function ownFirmwareFields(redraw) {
 function customFirmwareOptions(redraw) {
 	const precompiled = selectedFirmwareRelease();
 	const busy = !!S.build && !S.build.error;
-	const controls = availableModules(firmwareReleases()).map(([id, label]) => {
+	const controls = availableModules(firmwareReleases()).filter(([id]) => id !== "satellite").map(([id, label]) => {
 		const fieldId = `firmware-mode-${id}`;
 		const input = h("input", {
 			id: fieldId, type: "checkbox", checked: moduleEnabled(id, S.omittedModules),
