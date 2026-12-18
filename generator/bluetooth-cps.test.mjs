@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-const page = new URL("../codeplug/index.html", import.meta.url);
+const page = new URL("../en/codeplug/index.html", import.meta.url);
 const html = readFileSync(page, "utf8");
 const entry = new URL(html.match(/<script type="module" src="([^"]+\/js\/editor\/app\.js[^"]*)"/)[1], page);
 const load = (path) => import(new URL(path, entry));

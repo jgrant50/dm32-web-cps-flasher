@@ -30,7 +30,7 @@ for (const id of ["db25d", "dm1801pro", "rt10", "md380-uhf", "md380-vhf"]) {
             assert.ok(registry.c7000.boards[id]);
         }
         await read(radio.image);
-        for (const file of ["flash/index.html", "en/flash/index.html"]) {
+        for (const file of ["en/flash/index.html"]) {	// the site is English only
             const page = (await read(file)).toString();
             const labels = JSON.parse(page.match(/id="i18n">([^<]*)<\/script>/)[1]);
             for (const label of radio.flash.bootloader) assert.ok(labels[label], label);

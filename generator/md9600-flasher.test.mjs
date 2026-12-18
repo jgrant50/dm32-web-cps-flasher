@@ -26,8 +26,7 @@ test("MD-9600 selector, original revision detection and codec-preserving update"
 		["V1-V3","V4","V4A/V5",null]);
 	assert.ok(board.original_backup.spi > 0);
 	assert.deepEqual(makePlan(board, segments(m, bin), KEEP).erase.map(s => s.index), m.sectors);
-	for (const code of Object.keys(languages)) {
-		const page = (code === "es" ? "" : code + "/") + "flash/index.html";
+	for (const page of ["en/flash/index.html"]) {	// the site is English only
 		const html = (await read(page)).toString();
 		const labels = JSON.parse(html.match(/id="i18n">([^<]*)<\/script>/)[1]);
 		for (const key of [...radio.flash.bootloader, "flash.md9600.notice", "flash.preset.network"]) assert.ok(labels[key], key);
