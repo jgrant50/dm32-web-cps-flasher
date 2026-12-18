@@ -10,6 +10,8 @@
   --font-display: var(--font-sans);
   --radius: 12px;
   --radius-sm: 8px;
+  --wrap: 1720px;
+  --gutter: clamp(10px, 1.6vw, 20px);
   --bg: #eef2f8;
   --surface: #ffffff;
   --surface-2: #e5ebf4;
@@ -197,6 +199,11 @@ table.grid tr.selected td { background: var(--accent-soft); }
 .site-footer { background: var(--footer-bg); color: var(--footer-text); border-top: 1px solid var(--border); }
 .site-footer a { color: var(--link); }
 .build-stamp { color: var(--footer-muted); }
+
+/* Wide layout: content runs close to the window edges */
+.page-codeplug .wrap { max-width: none; }
+.page-head.wrap { max-width: calc(var(--wrap) - 2 * var(--gutter)); }
+.page-codeplug .page-head.wrap { max-width: none; }
 
 @media (max-width: 620px) {
   .brand { border-inline-end: 0; padding-inline-end: 0; }
