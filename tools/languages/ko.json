@@ -1523,5 +1523,9 @@
  "Next page": "다음 페이지",
  "Select a decoder": "디코더 선택",
  "Skip unknown": "미확인 신호 건너뛰기",
- "Stop RX": "수신 중지"
+ "Stop RX": "수신 중지",
+ "Battery display": "배터리 표시",
+ "Icon": "아이콘",
+ "Percentage": "백분율",
+ "Icon and %": "아이콘과 %"
 }
