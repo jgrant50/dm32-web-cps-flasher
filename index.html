@@ -1,115 +1,14 @@
 <!doctype html>
-<!-- SPDX-License-Identifier: MIT -->
-<html lang="es" dir="ltr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NXDN-P25-DM32 · DM32 Web CPS &amp; Flasher</title>
-<meta name="description" content="Actualiza la Baofeng DM-32UV y edita sus canales con el flasher y editor de codeplug de NXDN-P25-DM32.">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="DM32 Web CPS &amp; Flasher">
-<meta property="og:title" content="NXDN-P25-DM32 · DM32 Web CPS &amp; Flasher">
-<meta property="og:description" content="Actualiza la Baofeng DM-32UV y edita sus canales con el flasher y editor de codeplug de NXDN-P25-DM32.">
-<meta property="og:url" content="https://donttellmeimcute.github.io/dm32-web-cps-flasher/">
-<meta property="og:locale" content="es_ES">
-<meta name="generator" content="site/build_dm32.py (RadioFoundry site generator) e89121e9">
-<link rel="alternate" hreflang="es" href="https://donttellmeimcute.github.io/dm32-web-cps-flasher/">
-<link rel="alternate" hreflang="en" href="https://donttellmeimcute.github.io/dm32-web-cps-flasher/en/">
-<link rel="alternate" hreflang="x-default" href="https://donttellmeimcute.github.io/dm32-web-cps-flasher/">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="static/img/favicon-lyra.png?v=c5918d4d68" type="image/png" sizes="180x180">
-<link rel="apple-touch-icon" href="static/img/favicon-lyra.png?v=c5918d4d68">
-<link rel="stylesheet" href="static/css/tokens.css?v=c5918d4d68">
-<link rel="stylesheet" href="static/css/site.css?v=6276ed067d">
-<link rel="stylesheet" href="static/css/station.css?v=38feb0b1f5">
-<link rel="stylesheet" href="static/css/navy.css?v=474cb0d0de">
-<script>try{var t=localStorage.getItem("rfoundry-theme");document.documentElement.dataset.theme=t||"dark"}catch(e){}</script>
+<meta name="robots" content="noindex">
+<title>DM32 Web CPS &amp; Flasher</title>
+<meta http-equiv="refresh" content="0; url=en/index.html">
+<script>location.replace("en/index.html" + location.search + location.hash)</script>
 </head>
-<body class="page-home" data-root="" data-home="" data-gl-more="Más">
-<a class="skip" href="#main">Saltar al contenido</a>
-<header class="site-header">
-	<div class="wrap header-row">
-		<a class="brand" href="index.html">
-			<img class="brand-avatar" src="static/img/lyra.png?v=c5918d4d68" alt="" width="36" height="36">
-			<span>DM32 <b>Web CPS &amp; Flasher</b></span>
-		</a>
-		<div class="header-tools">
-			<a class="support-nav" href="https://ko-fi.com/lyraarsgoetia" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">♥</span> <span>Apoyar</span></a>
-			<details class="lang-switch"><summary aria-label="Idioma" title="Idioma">ES</summary><nav aria-label="Idioma"><a href="index.html" aria-current="true" lang="es" hreflang="es" data-hint="Este sitio también está en español." data-go="Ver en español" data-no="No, gracias">Español</a><a href="en/index.html" lang="en" hreflang="en" data-hint="This site is also in English." data-go="View in English" data-no="No, thanks">English</a></nav></details>
-			<button class="theme-toggle" type="button" aria-label="Cambiar entre claro y oscuro" title="Cambiar entre claro y oscuro">◐</button>
-			<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menú</button>
-		</div>
-		<nav id="site-nav" class="site-nav" aria-label="Principal">
-			<a href="index.html" aria-current="page">Inicio</a><a href="flash/index.html">Flasher</a><a href="codeplug/index.html">Editor de codeplug</a>
-		</nav>
-	</div>
-</header>
-<main id="main">
-<section class="wrap home-section" aria-labelledby="modes-title">
-	<h2 id="modes-title">Modos de radio</h2>
-	<ul class="mode-list">
-		<li><b>D-STAR</b><span>Voz digital DV</span></li>
-		<li><b>M17</b><span>Voz digital Codec2</span></li>
-		<li><b>YSF</b><span>Voz C4FM en V/D-1, DN y VW</span></li>
-		<li><b>NXDN</b><span>Voz digital convencional</span></li>
-		<li><b>P25</b><span>Voz convencional y troncalización</span></li>
-		<li><b>DMR</b><span>Voz digital, contactos y grupos</span></li>
-		<li><b>FM</b><span>Voz analógica</span></li>
-		<li><b>AM</b><span>Recepción de banda aérea</span></li>
-	</ul>
-</section>
-
-<section class="wrap home-section" aria-labelledby="tools-title">
-	<h2 id="tools-title">Herramientas para tu radio</h2>
-	<div class="home-tools">
-		<a class="tool-card" href="flash/index.html">
-			<h3>Flasher</h3>
-			<p>Instala o actualiza el firmware, respalda tu radio, restaura un respaldo o prueba el simulador.</p>
-			<span class="tool-arrow" aria-hidden="true">→</span>
-		</a>
-		<a class="tool-card" href="codeplug/index.html">
-			<h3>Editor de codeplug</h3>
-			<p>Lee y escribe canales, zonas, contactos, claves AES-256 y la base de ID DMR. Importa o exporta archivos y edítalos sin conexión.</p>
-			<span class="tool-arrow" aria-hidden="true">→</span>
-		</a>
-	</div>
-</section>
-
-<section class="wrap home-section home-help" aria-label="Instalación y recuperación">
-	<div class="setup-card">
-		<h2>Modo de actualización de la DM-32UV</h2>
-		<ol>
-			<li>Apaga la radio y conecta el cable de programación a la computadora.</li>
-			<li>Mantén pulsados PTT y SK1 mientras enciendes la radio.</li>
-			<li>El LED verde indica que la radio está en modo de actualización.</li>
-		</ol>
-		<p class="small muted">El flasher indica en cada paso qué hacer con la radio. Normalmente basta con apagarla y encenderla cuando lo pida; el modo de actualización es la vía de respaldo del cargador de fábrica.</p>
-	</div>
-	<div class="setup-card">
-		<h2>De dónde viene el códec AMBE</h2>
-		<p class="muted">Este sitio solo aloja la imagen del firmware sin el códec AMBE (propietario de DVSI). El flasher toma el códec de la memoria de tu radio (lo lee durante la copia de seguridad) o del archivo de firmware original de Baofeng que tú elijas, y lo combina con la imagen dentro del navegador. El códec nunca se sube a ningún servidor ni se distribuye aquí.</p>
-	</div>
-	<details class="project-credits">
-		<summary>Créditos</summary>
-		<ul>
-			<li><a href="https://github.com/radiofoundry/radiofoundry">RadioFoundry</a> — flasher web y editor de codeplug originales (MIT, The RadioFoundry Authors).</li>
-			<li><a href="https://github.com/tylerwatt12/Open25-DM32">Open25-DM32</a> — base del firmware (GPL-3.0).</li>
-			<li><a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">DM32-nxdn-p25 (lyra XE1POC)</a> — derivado con P25 y NXDN, y esta adaptación del sitio.</li>
-			<li>Gracias a W5ADH por su ayuda con el nuevo estilo del flasher.</li>
-		</ul>
-	</details>
-</section>
-
-</main>
-<footer class="site-footer">
-	
-	<div class="wrap footer-row">
-		<p>Sitio MIT (The RadioFoundry Authors) · firmware GPL-3.0-or-later · <a href="https://github.com/donttellmeimcute/DM32-nxdn-p25">Código del firmware</a> · <a href="https://github.com/donttellmeimcute/dm32-web-cps-flasher">Código del sitio</a></p>
-		<p class="build-stamp"><a href="https://github.com/donttellmeimcute/DM32-nxdn-p25/commits/main">Registro de cambios</a> · NXDN-P25-DM32 2026.12.15-11fd0ff8 · <time datetime="2026-12-15T22:29Z">2026-12-15 22:29 UTC</time></p>
-	</div>
-</footer>
-<script type="module" src="static/js/site.js?v=20261118r1"></script>
-
-<script type="module" src="static/js/pwa.js?v=d48f1f6a34"></script>
+<body>
+<p><a href="en/index.html">Continue to DM32 Web CPS &amp; Flasher</a></p>
 </body>
 </html>

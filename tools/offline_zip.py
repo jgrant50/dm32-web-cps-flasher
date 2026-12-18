@@ -16,7 +16,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 ROOT = Path(__file__).resolve().parent.parent
-V = re.search(r"site\.css\?v=([0-9a-f]+)", (ROOT / "codeplug/index.html").read_text(encoding="utf-8")).group(1)
+V = re.search(r"site\.css\?v=([0-9a-f]+)", (ROOT / "en/codeplug/index.html").read_text(encoding="utf-8")).group(1)
 
 IMPORT_BRACES = re.compile(r'import\s*\{([^}]*)\}\s*from\s*"([^"]+)";')
 IMPORT_STAR = re.compile(r'import\s*\*\s*as\s+([A-Za-z_$][\w$]*)\s+from\s*"([^"]+)";')
@@ -146,14 +146,14 @@ def bundle(editor_entry):
 
 
 def page(lang):
-    html = (ROOT / ("codeplug" if lang == "es" else f"{lang}/codeplug") / "index.html").read_text(encoding="utf-8")
+    html = (ROOT / f"{lang}/codeplug" / "index.html").read_text(encoding="utf-8")
     css = "\n".join((ROOT / "static/css" / f).read_text(encoding="utf-8") for f in ("tokens.css", "site.css", "station.css", "navy.css"))
     html = STYLES.sub(lambda m: f"<style>\n{css}\n</style>" if m.group(1) == "tokens.css" else "", html, count=1)
     html = STYLES.sub("", html)
     entry = re.search(r'<script type="module" src="([^"]+/js/editor/app\.js)\?v=[^"]+"></script>', html)
     if not entry:
         raise ValueError("Missing editor entry point")
-    page_dir = ROOT / ("codeplug" if lang == "es" else f"{lang}/codeplug")
+    page_dir = ROOT / f"{lang}/codeplug"
     js = bundle((page_dir / entry[1]).resolve()).replace("</script", "<\\/script")  # inside a JS string this is the same text
     # the bundle takes the editor script's place: after the page's inline i18n JSON, as the module it replaces ran
     html = SCRIPTS.sub("", html, count=1)
@@ -171,20 +171,13 @@ def page(lang):
         data = base64.b64encode((ROOT / source).read_bytes()).decode("ascii")
         html = re.sub(r'src="[^"]*' + re.escape(asset) + r'(?:\?[^"]*)?"', f'src="data:image/png;base64,{data}"', html)
     note = {
-        "es": "<p class=\"notice ed-offline-note\">Copia sin conexión del editor de codeplug: abre, edita y guarda archivos de codeplug, tablas CSV y YAML de qdmr. Para transferir datos a la radio por USB o Bluetooth usa el sitio con un navegador compatible; la aplicación instalada también permite USB.</p>",
         "en": "<p class=\"notice ed-offline-note\">Offline copy of the codeplug editor: open, edit and save codeplug files, CSV tables and qdmr YAML. For radio transfers over USB or Bluetooth use the site in a supported browser; the installed app also supports USB.</p>",
     }[lang]
     html = html.replace('<div id="editor"', f"{note}\n\t<div id=\"editor\"", 1)
     return html
 
 
-README = """DM32 Codeplug Editor — copia sin conexión / offline copy
-
-ES  Abre codeplug-editor-es.html con cualquier navegador moderno (doble clic, sin servidor ni conexión).
-    Edita canales, zonas, contactos, listas y ajustes, importa/exporta CSV y YAML de qdmr, y guarda el
-    codeplug como .bin para escribirlo luego en la radio. Para transferencias por USB o Bluetooth usa
-    el sitio con un navegador compatible; la app instalada también permite USB:
-    https://donttellmeimcute.github.io/dm32-web-cps-flasher/
+README = """DM32 Codeplug Editor — offline copy
 
 EN  Open codeplug-editor-en.html in any modern browser (double click, no server, no connection).
     Edit channels, zones, contacts, lists and settings, import/export CSV and qdmr YAML, and save the
@@ -198,8 +191,8 @@ if __name__ == "__main__":
     out = ROOT / "downloads/dm32-codeplug-editor-offline.zip"
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("LEEME-README.txt", README)
-        for lang in ("es", "en"):
+        z.writestr("README.txt", README)
+        for lang in ("en",):
             html = page(lang)
             z.writestr(f"codeplug-editor-{lang}.html", html)
             print(f"codeplug-editor-{lang}.html: {len(html)} bytes")

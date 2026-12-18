@@ -13,12 +13,11 @@
 		const m = /^editor\.tab\.(\w+)$/.exec(k);
 		if (m && m[1] !== "general") keyByLabel[dict[k]] = m[1];
 	}
-	const es = (document.documentElement.lang || "").startsWith("es");
 	const GROUPS = [
-		[es ? "Canales" : "Channels", ["channels", "zones"]],
-		[es ? "Digital" : "Digital", ["contacts", "rxLists", "systems", "iddb"]],
-		[es ? "Analógico" : "Analog", ["dtmfContacts"]],
-		[es ? "Radio" : "Radio", ["radio", "aprs", "problems"]],
+		["Channels", ["channels", "zones"]],
+		["Digital", ["contacts", "rxLists", "systems", "iddb"]],
+		["Analog", ["dtmfContacts"]],
+		["Radio", ["radio", "aprs", "problems"]],
 	];
 	const P = {
 		channels: '<path d="M6 4h8M6 8h8M6 12h8"/><circle cx="2.5" cy="4" r=".9"/><circle cx="2.5" cy="8" r=".9"/><circle cx="2.5" cy="12" r=".9"/>',

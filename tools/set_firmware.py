@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "firmware", "dm32")
-PAGES = ("index.html", "404.html", "flash/index.html", "codeplug/index.html",
+PAGES = ("404.html",
 	 "en/index.html", "en/404.html", "en/flash/index.html", "en/codeplug/index.html")
 
 

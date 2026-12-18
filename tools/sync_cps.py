@@ -25,7 +25,7 @@ SITE_ONLY_TESTS = (
 )
 CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
 ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
-PAGES = ("codeplug/index.html", "en/codeplug/index.html")
+PAGES = ("en/codeplug/index.html",)
 
 
 def editor_radios(site_radios):
