@@ -2,18 +2,18 @@
  "format": "rfoundry-release/1",
  "board": "dm32",
  "board_name": "Baofeng DM-32UV",
- "version": "2026.12.15-11fd0ff8",
- "git": "11fd0ff8",
- "git_full": "11fd0ff8e11454aca90650dd7ec0d805fc0eba58",
+ "version": "2026.12.17-e4456f9b",
+ "git": "e4456f9b",
+ "git_full": "e4456f9b3e0cc2cd671c670e0dd96b00087f58a3",
  "image": {
   "file": "dm32-modes-p25-nxdn-ysf-monitor-scan-ja.bin",
-  "size": 756304,
-  "sha256": "616c2632e5c046661ec7f36ad7a700a51f6ac56286a72bb55087427570400e8b"
+  "size": 758060,
+  "sha256": "913d4daa1d92b52037d737fbbf0fc24d8af35abbd89a6950b88bd9f9bf6b0e0f"
  },
  "ranges": [
   {
    "addr": "0x0300C000",
-   "size": 756304
+   "size": 758060
   }
  ],
  "sectors": [
@@ -37,7 +37,7 @@
  "toolchain": "csky-elf-gcc (GCC) 14.3.0",
  "variant": "modes-p25-nxdn-ysf-monitor-scan",
  "language": "ja",
- "git_time": 1797373750,
- "base_sha256": "43b1b3091ea0ec62293ccc26b9b0257681a5ef34fae8da76655e4ac1b3356812",
+ "git_time": 1797524204,
+ "base_sha256": "5320bf308c83d696dd635d579293fda598cb3f543d9168d9fce258622a0675c4",
  "off": "USB_SERIAL_REQUEST,VOICE_CAPTURE,ZONE_SHARE,NET_HTTP,NET_HTTP_GZIP,NET_WEBCTL,NET_RIGCTL,NET_APRSIS,NET_USRP,SNMP,SFR,SFR_DUALPATH_RX,SFR_CWID,HOTSPOT_SPLIT,DIAG,BACKLIGHT_TEST,VIBRATE,M17,DSTAR,AIR_RAW,M17_HIFI_DEC,DSTAR_TX_EQ,DSTAR_TX_GMSK,CW,SATELLITE_TLE,HOTSPOT_M17"
 }
