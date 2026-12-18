@@ -1,342 +1,268 @@
-# DM32 Web CPS & Flasher — Open25-DM32 (P25 / NXDN)
+# Casa de Stallion WebCPS & Flasher
 
-[![Regálame un radio en Throne](https://img.shields.io/badge/Throne-Reg%C3%A1lame%20un%20radio-ff69b4?style=for-the-badge)](https://throne.com/lyraarsgoetia) [![Apóyame en Ko-fi](https://img.shields.io/badge/Ko--fi-Ap%C3%B3yame-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/lyraarsgoetia)
+A web flasher and codeplug editor (CPS) for the **Baofeng DM-32UV** running **Open25-DM32**, the P25/NXDN
+derivative of RadioFoundry. It is a static site and everything runs in the browser: your radio, your backups and
+your files never leave your computer.
 
-**¿Quieres firmware para tu radio?** Regálamelo desde mi lista de deseos y lo porto: **<https://throne.com/lyraarsgoetia>** · *Want firmware for your radio? Gift it from my wishlist and I'll port it.*
+Live site: <https://jgrant50.github.io/dm32-web-cps-flasher/>
 
-Flasher web y editor de codeplug (CPS) para la **Baofeng DM-32UV** con el firmware **Open25-DM32**, el derivado con
-P25 y NXDN de RadioFoundry. Todo corre en el navegador: la radio, las copias de seguridad y tus archivos nunca salen de
-tu computadora.
+To pick firmware and set up automatic digital receive, see the [per-radio table, settings and AUTO tests](firmware/AUTO.md).
 
-**Versión local en cinco idiomas.** Ejecuta **Abrir flasher.cmd** para abrir el instalador en Windows.
-El encabezado cambia el idioma de la web. En el paso de firmware elige el idioma de la radio junto a la variante.
-Consulta [las instrucciones para compilar y verificar](tools/languages/README.md) y [la guía de inicio](LEEME.txt).
+- **Flasher** (`en/flash/`): back up, install, update and restore the firmware over the programming cable.
+- **Codeplug editor** (`en/codeplug/`): FM, AM, DMR, P25, NXDN and P25 trunked channels, AES-256 keys, zones, contacts
+  and the ID database. It reads and writes the radio or saves files (.bin, CSV, qdmr YAML).
 
-El [sitio público](https://donttellmeimcute.github.io/dm32-web-cps-flasher/) puede tener otra versión.
+With this project's firmware running and the radio switched on normally, **Read from Radio** also recognizes the
+Baofeng DM-36 over a programming cable, and the Baofeng DM-1701 and TYT MD-UV390 (5 W and 10 W Plus) over USB.
 
-Para elegir firmware y configurar la recepción digital automática, consulta la [tabla por radio, los ajustes y las pruebas de AUTO](firmware/AUTO.md).
+Both tools have a practice mode that needs no radio: `en/flash/#sim=dm32-stock` (DM-32UV on stock firmware),
+`en/flash/#sim=dm32` (on RadioFoundry) and `en/codeplug/#sim`.
 
-- **Flasher** (`flash/`): copia de seguridad, instalación, actualización y restauración del firmware por el cable de
-  programación.
-- **Editor de codeplug** (`codeplug/`): canales FM, AM, DMR, P25, NXDN y P25 troncal, claves AES-256, zonas, contactos y base de datos de ID;
-  lee y escribe la radio o guarda archivos (.bin, CSV, YAML de qdmr).
+> **17 Nov 2026: new base.** The firmware is now built on current RadioFoundry (DMR Tier III, AM, NXDN96, AES-256 on
+> DMR, P25 and NXDN, Motorola-style talk-permit tones). AES keys live in the codeplug keyring: load them again after
+> updating. Details in [DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25).
 
-Con el firmware del proyecto y la radio encendida en modo normal, **Leer de la radio** también reconoce la
-Baofeng DM-36 por cable de programación, y la Baofeng DM-1701 y los TYT MD-UV390 (5 W y Plus de 10 W) por USB.
+> **Experimental firmware.** P25 and NXDN voice were verified both ways on the previous base. On the new base the
+> image boots on the radio, but voice and encryption have not yet been tested on the air. Always keep the backup the
+> flasher offers. Use it at your own risk, on frequencies you are licensed for.
 
-Ambos tienen un modo de práctica sin radio: `flash/#sim=dm32-stock` (DM-32UV con firmware original), `flash/#sim=dm32`
-(con RadioFoundry) y `codeplug/#sim`.
+## P25 when installing or updating
 
-> **17/11/2026: cambio de base.** El firmware se compila ahora sobre RadioFoundry actual (DMR Tier III, AM, NXDN96,
-> AES-256 en DMR, P25 y NXDN, tonos de permiso estilo Motorola). Las claves
-> AES van en el llavero del codeplug: vuelve a cargarlas después de actualizar. Detalles en
-> [DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25#cambio-de-base-qu%C3%A9-se-pierde-y-qu%C3%A9-hacer).
+On the DM-32UV and DM-36, **P25 Phase 2** is the experimental profile the flasher offers by default when it is
+available. It also receives P25 Phase 1. To compare **Install** and **Update**, check the selected profile and the full
+version when it finishes. The `-p25p2` suffix marks the image with TDMA voice. **Full** keeps DMR call repeat and, on
+the DM-36, M17. You can change profile from **Update**.
 
-> **Firmware experimental.** La voz P25 y NXDN se verificó en ambos sentidos con la base anterior; con la nueva base la
-> imagen arranca en la radio, pero la voz y el cifrado aún no se han probado en el aire. Guarda siempre la copia de seguridad que ofrece el flasher. Úsala bajo tu propia
-> responsabilidad, en frecuencias en las que tengas licencia.
+P25 Phase 1 echo compensation is on automatically in the P25 profiles of
+[DM32](https://github.com/donttellmeimcute/DM32-nxdn-p25/commit/3ee1a6abc2a8c3526ecbd24df56886e49f9ba23c),
+[DM36](https://github.com/donttellmeimcute/DM36-firmware/commit/fe11e45fd8cb6c6e35f140213afc1be0d8af3859) and
+[TYT MD-UV380/390](https://github.com/donttellmeimcute/MD-UV390-firmware/commit/4472443df28444a91b30a9f494b0af4e01582804)
+from those revisions on. The codeplug needs no change. It works on the discriminator audio. The improvement was
+checked with simulated echoes and may vary by simulcast site.
 
-## P25 al instalar o actualizar
+The editor shows **P25 ADP (ARC4-40)** when the firmware advertises `P25_ADP`. On P25 trunked channels with that key,
+only Phase 1 receive is enabled.
 
-En el DM-32UV y el DM-36, **P25 Phase 2** es el perfil experimental que ofrece el flasher por defecto cuando está disponible. También recibe P25 Fase 1. Para comparar **Instalar** y **Actualizar**, comprueba el perfil seleccionado y la versión completa al terminar. El sufijo `-p25p2` identifica la imagen con voz TDMA. **Full** conserva la repetición de llamadas DMR y, en el DM-36, M17. Puedes cambiar de perfil desde **Actualizar**.
+## Large codeplugs on the DM-32UV
 
-La compensación de ecos para P25 Fase 1 se activa automáticamente en los perfiles con P25 de [DM32](https://github.com/donttellmeimcute/DM32-nxdn-p25/commit/3ee1a6abc2a8c3526ecbd24df56886e49f9ba23c), [DM36](https://github.com/donttellmeimcute/DM36-firmware/commit/fe11e45fd8cb6c6e35f140213afc1be0d8af3859) y [TYT MD-UV380/390](https://github.com/donttellmeimcute/MD-UV390-firmware/commit/4472443df28444a91b30a9f494b0af4e01582804) a partir de esas revisiones. No hace falta modificar el codeplug. Actúa sobre el audio del discriminador. La mejora se comprobó con ecos simulados y puede variar según el sitio simulcast.
+The web editor can split the RFKV settings across two 4 KiB sectors. The second holds only per-channel mode tags;
+systems and keys stay in the main sector. The combined usable space reaches 8,160 bytes, depending on record sizes.
 
-El editor muestra **P25 ADP (ARC4-40)** si el firmware anuncia `P25_ADP`. En canales P25 troncales con esa clave solo se habilita recepción de Fase 1.
+Save a full backup before programming. Use firmware and an editor that support continuation and full cable access.
+Large files can be saved and opened offline. Firmware that does not report support cannot receive them from the
+editor. To change the channel tags of an extended file, use the editor. Once extended, shrink the file back to one
+sector before going back to an older version.
 
-## Codeplugs grandes en el DM-32UV
+The first extra sector is at `0xF000`. To change its records the editor alternates with `0xD000` and stops if that
+space holds foreign data. It checks the new block before changing the link in the main sector at `0xE000`. Recovery
+after a disconnect protects the RFKV settings. The rest of the codeplug is programmed in independent blocks.
 
-El editor web puede repartir los ajustes RFKV entre dos sectores de 4 KiB. El segundo almacena únicamente etiquetas de modo por canal. Los sistemas y las claves permanecen en el sector principal. La capacidad útil combinada llega a 8,160 bytes, según el tamaño de los registros.
+## Requirements
 
-Antes de programar, guarda un respaldo completo. Usa el firmware y el editor con soporte de continuación y acceso completo por cable. Los archivos grandes se pueden guardar y abrir sin conexión. Un firmware que no indique compatibilidad no podrá recibirlos desde el editor. Para cambiar las etiquetas de canal de un archivo ampliado, usa el editor. Una vez ampliado, reduce el archivo a un sector antes de volver a una versión anterior.
+- **Chrome or Edge on a desktop computer** (Windows, macOS or Linux). The flasher and the editor use **Web Serial**,
+  which Firefox and Safari don't have.
+- The DM-32UV programming cable. The flasher and the editor accept the RT Systems USB-K4Y USB ID (`2100:9E5D`). Close
+  the editor before opening the same port in the flasher.
+- The site must be served over `https://` or from `localhost` (Web Serial does not work on `file://`).
 
-El primer sector adicional está en `0xF000`. Para cambiar sus registros, el editor alterna con `0xD000` y se detiene si el espacio contiene datos ajenos. Comprueba el bloque nuevo antes de cambiar el enlace del sector principal `0xE000`. La recuperación ante desconexiones protege los ajustes RFKV. El resto del codeplug se programa por bloques independientes.
+## DM-36 codeplug over Bluetooth (experimental)
 
-## Requisitos
+With a DM36-firmware build that includes the Bluetooth driver, switch the radio on normally and select
+**Settings → Connections → Host port → Bluetooth**. In the web editor, change **Radio connection** from
+**USB / cable** to **DM36 Bluetooth (experimental)**, click **Read from Radio** and pick **ET25SE_BLE** in the browser's
+chooser. You can then edit and write the codeplug with the same editor. The browser must offer Web Bluetooth and the
+site must be opened over HTTPS or localhost; if it isn't available, the editor says so and you can use the cable. Keep
+the radio nearby and the page open during the transfer.
 
-- **Chrome o Edge en una computadora de escritorio** (Windows, macOS o Linux). El flasher y el editor usan
-  **Web Serial**, que Firefox y Safari no tienen.
-- El cable de programación de la DM-32UV. El flasher y el editor admiten el identificador USB del RT Systems USB-K4Y (`2100:9E5D`). Cierra el editor antes de abrir el mismo puerto en el flasher.
-- El sitio debe servirse por `https://` o desde `localhost` (Web Serial no funciona en `file://`).
+The connection is a temporary choice: both the radio and the editor start on **Cable**. The service does not require
+authenticated pairing, so other nearby devices can connect while it is enabled. When you're done, click
+**Disconnect Bluetooth** and set the radio back to **Host port → Cable**.
 
-## Codeplug de la DM-36 por Bluetooth (experimental)
+This option transfers codeplug data only. Firmware installation and recovery still use the cable, and it does not
+enable headset audio or PTT over Bluetooth. Automated tests cover the transfer and disconnects with a simulated
+device; the full connection still needs verifying on a physical DM-36.
 
-Con una compilación de DM36-firmware que incluya el controlador Bluetooth, enciende la radio normalmente y
-selecciona **Settings → Connections → Host port → Bluetooth**. En el editor web, cambia **Conexión del radio** de
-**USB / cable** a **DM36 Bluetooth (experimental)**, pulsa **Leer de la radio** y elige el dispositivo
-**ET25SE_BLE** en el selector del navegador. Después puedes editar y escribir el codeplug con el mismo editor.
-El navegador debe ofrecer Web Bluetooth y el sitio debe abrirse por HTTPS o localhost; si no está disponible,
-el editor lo indica y puedes usar el cable. Mantén la radio cerca y la página abierta durante la transferencia.
+## DM-32UV update mode
 
-La conexión es una elección temporal: tanto la radio como el editor arrancan con **Cable**. El servicio observado
-no exige emparejamiento autenticado; otros dispositivos cercanos pueden conectarse mientras esté habilitado.
-Al terminar, pulsa **Desconectar Bluetooth** y vuelve a **Host port → Cable** en la radio.
+1. Switch the radio off and connect the programming cable.
+2. Hold **PTT** and **SK1** while switching it on.
+3. The **green LED** shows it is in update mode; release the keys.
 
-Esta opción transfiere datos de codeplug. La instalación y la recuperación del firmware siguen usando el cable;
-no habilita audio de auriculares ni PTT por Bluetooth. Las pruebas automáticas cubren la transferencia y las
-desconexiones con un dispositivo simulado. Falta verificar la conexión completa en una DM-36 física.
+The flasher tells you what to do at each step; usually you only need to switch the radio off and on when it asks (the
+page loads its loader through the boot ROM). Update mode is the fallback path through the factory loader.
 
-## Modo de actualización de la DM-32UV
+## AMBE codec policy
 
-1. Apaga la radio y conecta el cable de programación.
-2. Mantén pulsados **PTT** y **SK1** mientras la enciendes.
-3. El **LED verde** indica que está en modo de actualización; suelta las teclas.
+This repository **does not contain** the AMBE codec (owned by DVSI), `rfoundry_dm32.codec.bin`, or any Baofeng stock
+firmware (`DM32.01.01.0xx.bin`, `BFUV32…`). The image in `firmware/dm32/` is the **codec-free** build
+(`tools/release.py` refuses it if it carries the codec slot). The codec reaches the radio the same way as in
+RadioFoundry: the flasher reads it from your radio's program memory during the backup, or extracts it from a stock
+firmware file you choose, and merges it with the image **inside the browser**. It is never uploaded anywhere.
 
-El flasher indica en cada paso qué hacer; normalmente basta con apagar y encender la radio cuando lo pide (la página
-carga su cargador por el boot ROM). El modo de actualización es la vía de respaldo del cargador de fábrica.
+The codec is only needed for **DMR and NXDN** voice (AMBE+2). **P25** voice uses the firmware's own IMBE vocoder (GPL),
+so FM and P25 work even on an install without the codec; the flasher says so.
 
-## Política del códec AMBE
+**Getting the stock file:** the Codec step offers "Download original firmware", which opens the
+[official Baofeng DM-32UV v1.01.048 ZIP](https://baofeng.s3.amazonaws.com/Baofeng_DM-32UV_Firmware_v1.01.048.zip),
+published on the [manufacturer's download page](https://www.baofengradio.com/pages/download). Select that ZIP in the
+flasher; you don't need to install the factory firmware first. The `DM32_L01_048_20250821.bin` file inside it is
+recognized by its SHA-256. We don't host the ZIP or a standalone codec. The
+[DVSI public license, section 2.3](https://www.dvsinc.com/papers/DVSI%20End%20User%20Product%20Liceanse%20Agreement.pdf),
+requires written permission to redistribute its software. The manufacturer's download does not grant that permission;
+the applicable license terms still apply.
 
-Este repositorio **no contiene** el códec AMBE (propiedad de DVSI), ni `rfoundry_dm32.codec.bin`, ni ningún firmware
-original de Baofeng (`DM32.01.01.0xx.bin`, `BFUV32…`). La imagen de `firmware/dm32/` es la compilación **sin códec**
-(`tools/release.py` la rechaza si lleva el slot del códec). El códec llega a la radio como en RadioFoundry: el flasher lo
-lee de la memoria de programa de tu radio durante la copia de seguridad, o lo extrae del archivo de firmware original que
-tú elijas, y lo combina con la imagen **dentro del navegador**. Nunca se sube a ningún servidor.
+The Baofeng file names in `data/flash-boards.json` and in the scripts are only there to recognize (by name and SHA-256)
+the file the user picks; none of those files' bytes are here.
 
-El códec solo hace falta para la voz **DMR y NXDN** (AMBE+2). La voz **P25** usa el vocoder IMBE propio del firmware
-(GPL), así que FM y P25 funcionan aunque instales sin códec; los textos del flasher lo dicen así.
+## Migrating DMR AES-256 keys from the stock CPS
 
-**Obtener el archivo original:** el paso Códec ofrece «Descargar firmware original», que abre el
-[ZIP oficial de Baofeng DM-32UV v1.01.048](https://baofeng.s3.amazonaws.com/Baofeng_DM-32UV_Firmware_v1.01.048.zip),
-publicado en la [página de descargas del fabricante](https://www.baofengradio.com/pages/download).
-Selecciona ese ZIP en el flasher; no hace falta instalar previamente el firmware de fábrica. El archivo interno
-`DM32_L01_048_20250821.bin` ya está reconocido por su SHA-256. No alojamos el ZIP ni un códec independiente.
-La [licencia pública de DVSI, sección 2.3](https://www.dvsinc.com/papers/DVSI%20End%20User%20Product%20Liceanse%20Agreement.pdf),
-requiere permiso escrito para redistribuir su software. La descarga del fabricante no concede ese permiso;
-siguen aplicándose las condiciones de licencia correspondientes.
+Open the Baofeng `.data` file in the editor. If it matches the
+[format from #42](https://github.com/donttellmeimcute/DM32-nxdn-p25/issues/42), you'll see the AES-256 keys tied to
+encrypted channels. Look up the **Encryption ID** under **Digital Encrypt Systems** and enter it on each row you want
+to migrate. Blank rows stay receive-only.
 
-Los nombres de archivos de Baofeng que aparecen en `data/flash-boards.json` y en los scripts son solo para reconocer
-(por nombre y SHA-256) el archivo que elige el usuario; no hay bytes de esos archivos aquí.
+Use **Write to Radio** over USB in the same session to transfer the keys. If the radio holds a different key with the
+same ID, the editor stops the write. Drafts, exported files and diagnostic attachments leave the keys out.
 
-## Migrar claves DMR AES-256 del CPS original
+## Dual watch and the radio's look
 
-Abre el `.data` de Baofeng en el editor. Si coincide con el [formato de la #42](https://github.com/donttellmeimcute/DM32-nxdn-p25/issues/42), verás las claves AES-256 asociadas a canales cifrados. Busca el **Encryption ID** en **Digital Encrypt Systems** y escríbelo en cada fila que quieras migrar. Las filas en blanco quedan en solo recepción.
+From Home, press `*` then **7** to enable **Dual Watch**. Press **#** then **1** to switch between A and B, or **#**
+then **3** to pick a different B channel. Under **Settings → Display**, leave **Hide second watch pane** off to see both
+channels. Select **RadioFoundry** under **Visual style** for that look with the multimode modes. These settings are
+changed on the radio.
 
-Usa **Escribir en la radio** por USB en la misma sesión para transferir las claves. Si la radio tiene una clave distinta con el mismo ID, el editor detiene la escritura. Los borradores, archivos exportados y adjuntos de diagnóstico omiten las claves.
+## How the image is installed
 
-## Doble escucha y estilo de la radio
+Version `2026.11.15-dv-monitor` adds the **digital monitor on P25 and NXDN** as on DMR (short SK1: every NAC/RAN and
+group on the channel, `DMon` on screen; another press, Back or changing channel clears it), "any RAN" per channel on
+NXDN (OK without typing in the RAN row), F7E/F7F as "any" RX on P25, and listening to **DMR repeaters with RAS** with
+the digital monitor (the call shows as an unknown group, TG/ID 0). The editor accepts `any` in RX RAN, and converting
+the stock codeplug keeps airband channels as RX-only. It includes `2026.11.14-p25-nac` (P25 NAC written to the radio)
+and the P25 hiss fix. It passes the automated tests and builds without warnings; testing on a physical radio is still
+pending.
 
-Desde Inicio, pulsa `*` y luego **7** para activar **Dual Watch**. Pulsa **#** y luego **1** para alternar entre
-A y B, o **#** y luego **3** para elegir otro canal B. En **Ajustes → Pantalla**, deja **Ocultar segundo canal** apagado
-para ver ambos canales. Selecciona **RadioFoundry** en **Estilo visual** para usar esa apariencia con los modos
-multimodo. Estos ajustes se cambian desde la radio.
+`data/releases.json` lists the Full, Multimode and DMR + FM variants of each release. The flasher downloads the chosen
+variant's `firmware/dm32/<image>.bin` and its `rfoundry-release/1` manifest (`.json`) from this same site, and checks
+size, SHA-256, ranges and that it does not touch the codec before writing. Picking individual features generates a
+command to build in the firmware repository. **Use my own firmware build** installs the resulting `rfoundry_dm32.bin`
+with its optional manifest.
 
-## Cómo se instala la imagen
+Install logging and sending reports and files to the RadioFoundry backend are disabled. "Report a problem" only
+downloads the report so you can attach it to an issue.
 
-La versión `2026.11.15-dv-monitor` añade el **monitor digital en P25 y NXDN** como en DMR (SK1 corto: todos los
-NAC/RAN y grupos del canal, `DMon` en pantalla; otra pulsación, Atrás o cambiar de canal lo quita), «cualquier RAN»
-por canal en NXDN (OK sin escribir en la fila RAN), F7E/F7F como RX «cualquiera» en P25, y la escucha de
-**repetidores DMR con RAS** con el monitor digital (la llamada sale como grupo desconocido, TG/ID 0). El editor
-acepta `any` en RX RAN, y la conversión del codeplug original conserva los canales de banda aérea como solo RX.
-Incluye lo de `2026.11.14-p25-nac` (NAC P25 escrito en la radio) y la corrección del siseo P25. Pasa las pruebas
-automatizadas y compila sin avisos; queda pendiente probarla en una radio física.
+### Baofeng DM-1701 (experimental)
 
-`data/releases.json` lista las variantes Completa, Multimodo y DMR + FM de cada release. El flasher descarga
-`firmware/dm32/<imagen>.bin` de la variante elegida y su manifiesto
-`rfoundry-release/1` (`.json`) de este mismo sitio y comprueba tamaño, SHA-256, rangos y que no toque el códec antes de
-escribir. La selección de funciones individuales genera un comando para compilar en el repositorio del firmware.
-En **Usar mi propia compilación del firmware** se puede instalar el `rfoundry_dm32.bin` resultante con su manifiesto opcional.
+Under **Install**, choose **Baofeng DM-1701** to install over USB DFU. The port includes FM, DMR, P25, NXDN, YSF, M17
+and D-STAR, plus APRS, CW, Monitor Scan and satellite tracking. The DM-1701 lacks the hardware for airband AM and
+broadcast FM. Boot, audio and RF on a physical radio are still pending. See the
+[port's guide and source](firmware/dm1701/source/README.md).
 
-El registro de instalaciones y el envío de informes y archivos al backend de RadioFoundry están desactivados.
-"Informar de un problema" solo descarga el informe para adjuntarlo a un issue. Abacus cuenta las aperturas del
-flasher y las agrupa por idioma de la página y país aproximado, sin cookies ni datos de la radio.
-Country.is estima el país a partir de la IP de la conexión y el sitio solo usa el código de país para el recuento.
+### TYT MD-UV390 (experimental)
 
-### Baofeng DM-1701 experimental
+The **Install** picker offers the **MD-UV390 (5 W)** and the **MD-UV390 Plus (10 W)**. Each card loads its own image from
+`firmware/uv390/` and requires the manifest to declare its power. Check the label on the radio before installing over
+USB DFU. Tests on a physical radio are pending. See the
+[port's source and install guide](https://github.com/donttellmeimcute/MD-UV390-firmware).
 
-En **Instalar**, elige **Baofeng DM-1701** para instalar por USB DFU. El port incluye FM, DMR, P25,
-NXDN, YSF, M17 y D-STAR, además de APRS, CW, Monitor Scan y seguimiento satelital. El DM-1701 carece
-del hardware para AM aeronáutica y FM comercial. Quedan pendientes el arranque, el audio y RF en una radio física.
-Consulta la [guía y el código fuente del port](firmware/dm1701/source/README.md).
+### Radtel RT-950 Pro (experimental)
 
-### TYT MD-UV390 experimental
+Firmware installation and recovery use the BTF protocol in the separate
+[RT-950 Pro installer](https://donttellmeimcute.github.io/RT-950-Pro-Web-Flasher/) (choose
+**Select Digital Firmware (Experimental)**), which needs an internet connection. The installer checks the BTF file's
+SHA-256 before allowing the install.
 
-El selector de **Instalar** ofrece el **MD-UV390 (5 W)** y el **MD-UV390 Plus (10 W)**.
-Cada tarjeta carga su propia imagen de `firmware/uv390/` y exige que el manifiesto declare su potencia.
-Comprueba la etiqueta del equipo antes de instalar por USB DFU. Las pruebas en radio físico están pendientes.
-Consulta el [código fuente y la guía de instalación del port](https://github.com/donttellmeimcute/MD-UV390-firmware#primera-instalación-de-prueba).
-
-### Radtel RT-950 Pro experimental
-
-En **Instalar → Radtel RT-950 Pro**, abre el
-[instalador específico del RT-950 Pro](https://donttellmeimcute.github.io/RT-950-Pro-Web-Flasher/)
-y elige **Select Digital Firmware (Experimental)**. La tarjeta está disponible en español e inglés.
-El instalador comprueba el SHA-256 del archivo BTF antes de permitir su instalación.
-
-Esta compilación deriva del firmware de Hertzz58 y se distribuye bajo
+This build derives from Hertzz58's firmware and is distributed under
 [GPL-3.0](https://github.com/Hertzz58/Radtel-RT950-Pro-Firmware/blob/6c4d419b71eba8e227d9c0de322a51bbb1b755fc/LICENSE).
-El [código fuente correspondiente y las instrucciones de compilación](https://github.com/donttellmeimcute/RT-950-Pro-Web-Flasher/blob/main/firmware/README.md)
-incluyen la revisión de origen y el parche de la compilación experimental.
-La grabación y el funcionamiento de RF todavía requieren pruebas en un radio físico.
+The [corresponding source and build instructions](https://github.com/donttellmeimcute/RT-950-Pro-Web-Flasher/blob/main/firmware/README.md)
+include the source revision and the experimental build's patch. Flashing and RF operation still need testing on a
+physical radio.
 
-Con la compilación que anuncia **RT950_CPS**, el **Editor de codeplug** principal ya puede leer y escribir el
-RT-950 Pro. Enciende el radio normalmente y deja **VFO & CH → Digital UART = Off**; el UART de diagnóstico
-activado no permite una sesión CPS. Conecta el cable de programación, abre **Editor de codeplug**,
-elige **USB / cable** y pulsa **Leer de la radio**. Edita **Radio**, **Canales**, **Contactos** y **Zonas**;
-usa **Escribir en radio** y revisa la confirmación antes de transferir. Guarda un `.bin` para conservar también
-los tres VFO y los campos propios del RT-950. No se necesita otro editor.
+With the build that advertises **RT950_CPS**, the main **Codeplug Editor** can read and write the RT-950 Pro. Switch the
+radio on normally and leave **VFO & CH → Digital UART = Off**; the diagnostic UART does not allow a CPS session.
+Connect the programming cable, open the **Codeplug Editor**, choose **USB / cable** and click **Read from Radio**. Edit
+**Radio**, **Channels**, **Contacts** and **Zones**; use **Write to Radio** and review the confirmation before the
+transfer. Save a `.bin` to also keep the three VFOs and the RT-950's own fields. No other editor is needed.
 
-El adaptador admite 990 canales, 990 contactos, 10 zonas de 80 canales, identidades por modo, tres VFO y selección
-de canal al encender. En un canal YSF, el formulario permite elegir **DN (V/D Mode 2)** o **VW**, y los DG-ID de
-recepción y transmisión. La TX digital utiliza potencia BAJA calibrada y un límite de 60 segundos. M17, P25,
-YSF DN/VW y D-STAR son simplex; DMR admite también frecuencias separadas de repetidor. Las opciones que el
-firmware no implementa se rechazan antes de iniciar la escritura: cifrado, trunking, listas de grupos RX,
-APRS, bases descargables de IDs y rutas D-STAR de repetidor.
+The adapter supports 990 channels, 990 contacts, 10 zones of 80 channels, per-mode identities, three VFOs and a
+power-on channel. On a YSF channel the form lets you choose **DN (V/D Mode 2)** or **VW**, and the RX and TX DG-IDs.
+Digital TX uses calibrated LOW power and a 60-second limit. M17, P25, YSF DN/VW and D-STAR are simplex; DMR also allows
+split repeater frequencies. Options the firmware does not implement are rejected before the write starts: encryption,
+trunking, RX group lists, APRS, downloadable ID databases and D-STAR repeater routes.
 
-La configuración nativa se guarda de forma atómica en dos bancos de flash interna y se verifica al releerla.
-**La primera lectura muestra la configuración nativa inicial; no importa los canales del CPS de fábrica.**
-La primera escritura activa la configuración creada aquí. La calibración, las fuentes y el codeplug de fábrica
-en la SPI se conservan. El firmware anterior, sin `RT950_CPS`, debe actualizarse primero.
+The native configuration is saved atomically in two banks of internal flash and verified by reading it back.
+**The first read shows the initial native configuration; it does not import the factory CPS channels.** The first
+write activates the configuration created here. Calibration, fonts and the factory codeplug in SPI flash are kept.
+Older firmware without `RT950_CPS` must be updated first. The editor uses its own versioned configuration protocol,
+not RadioFoundry's flash addresses. See [RT-950 CPS compatibility and protocol](docs/rt950-cps.md).
 
-La instalación y recuperación del firmware continúan usando el protocolo BTF en el instalador dedicado,
-que necesita conexión a Internet. El editor usa su propio protocolo de configuración versionado, no las
-direcciones de flash de RadioFoundry. Consulta [compatibilidad y protocolo del CPS RT-950](docs/rt950-cps.md).
+## Updating the image when there is a new build
 
-## Cambiar la imagen cuando haya una compilación nueva
+The `Sync firmware` action checks the DM32-nxdn-p25 release every 15 minutes. It checks the SHA-256 of the firmware and
+of the CPS ZIP, matches the version and image the editor declares, and tests the codeplug before publishing both in
+the same commit. It also regenerates the downloadable editor and the PWA cache. If the firmware is already installed,
+the digest in `data/cps-release.json` detects a pending CPS. The editor pages load the release's modules from
+`static/cps/<sha256>/js/`. The Bluetooth layer is applied after the ZIP is verified: `digest` keeps that file's SHA-256
+and `editor_digest` identifies the resulting modules, including the local changes.
 
-La acción `Sync firmware` revisa cada 15 minutos la release de DM32-nxdn-p25. Comprueba los SHA-256 del
-firmware y del ZIP del CPS, coteja la versión y la imagen declaradas por el editor y prueba el codeplug
-antes de publicar ambos en el mismo commit. También regenera el editor descargable y la caché de la PWA.
-Si el firmware ya está instalado, el digest de `data/cps-release.json` permite detectar un CPS pendiente.
-Las páginas de edición cargan los módulos de la release desde `static/cps/<sha256>/js/`.
-La capa Bluetooth se aplica después de verificar el ZIP: `digest` conserva el SHA-256 de ese archivo y
-`editor_digest` identifica los módulos resultantes, incluida la adaptación local.
+You can start the sync from Actions › Sync firmware. To request it from the firmware repository, set `FLASHER_TOKEN`
+there with Actions permission on the site repository.
 
-Puedes lanzar la sincronización en Actions › Sync firmware. Para solicitarla desde el repositorio del firmware,
-configura allí `FLASHER_TOKEN` con permiso de Actions sobre el repositorio del sitio.
+By hand:
 
-A mano:
-
-1. En el árbol del firmware, empaqueta la imagen sin códec con la herramienta de RadioFoundry (mismas variables
-   `CONFIG_*` que la compilación, para que la lista de funciones sea la real):
+1. In the firmware tree, package the codec-free image with RadioFoundry's tool (same `CONFIG_*` variables as the
+   build, so the feature list is the real one):
 
    ```sh
    MAKEFLAGS="CONFIG_P25=y CONFIG_NXDN=y ..." python3 tools/release.py --board dm32 \
-       --version <versión> --bin build/<dir>/rfoundry_dm32.bin --git <commit> --out dist
+       --version <version> --bin build/<dir>/rfoundry_dm32.bin --git <commit> --out dist
    ```
 
-2. En este repositorio:
+2. In this repository:
 
    ```sh
-   python tools/set_firmware.py ruta/a/dist/rfoundry-dm32-*.json
+   python tools/set_firmware.py path/to/dist/rfoundry-dm32-*.json
    ```
 
-   Copia la imagen y su manifiesto a `firmware/dm32/` (borra los anteriores), reescribe `data/releases.json` y
-   `firmware/dm32/SHA256SUMS`, y se niega si el manifiesto no es de la DM-32, si dice incluir el códec o si la imagen no
-   coincide.
-3. Publica también el código fuente correspondiente en <https://github.com/donttellmeimcute/DM32-nxdn-p25> (GPL).
+   This copies the image and its manifest to `firmware/dm32/` (removing the old ones), rewrites `data/releases.json`
+   and `firmware/dm32/SHA256SUMS`, and refuses if the manifest is not for the DM-32, says it includes the codec, or the
+   image does not match.
+3. Also publish the corresponding source code at <https://github.com/donttellmeimcute/DM32-nxdn-p25> (GPL).
 
-## Aspecto del sitio
+After changing pages or static files, run `python tools/make_pwa.py` to rebuild the service worker, and
+`python tools/offline_zip.py` if the codeplug editor page changed.
 
-El aspecto propio («console rail»: un rail lateral oscuro con el retrato de Lyra como marca, rosa intenso con cian
-de señal y un dorado tomado de los ojos del retrato, esquinas cuadradas, mono para etiquetas y lecturas, y la
-portada como una rejilla bento en vez de una banda hero) vive en `static/css/tokens.css` (paleta, tipografía, radios;
-modo claro y oscuro) y en el bloque final de `static/css/site.css`. El shell (`generator/templates/base.html`) ya no
-es una cabecera superior: es un rail fijo a la izquierda con el avatar, la navegación numerada (Inicio, Flasher,
-Editor), el cambio de idioma y de tema y los botones de Ko-fi y Throne al pie; en móvil el rail se vuelve una barra
-superior compacta con el menú desplegable de siempre (`#site-nav` con `.open`). La identidad es la de Lyra, no la
-de RadioFoundry: su retrato (`static/img/lyra.png`) es un mosaico de la portada —con barra superior «XE1ARS · Lyra»
-y la lectura del firmware (`#fw-version`)—, el avatar de la marca y el favicon (`static/img/favicon-lyra.png`,
-nombres propios para que una regeneración no los pise con los iconos de RadioFoundry). La portada
-(`generator/templates/home.html`) es un masthead con el nombre gigante y, debajo, un bento: retrato, modos
-(DMR/NXDN/P25/FM), los tres pasos como un riel con regla, los dos paneles grandes de acción (Flasher y Editor), el
-modo de actualización, la nota del códec y los créditos como pie de página. Las páginas internas llevan el
-titular en dos columnas (título a la izquierda, texto a la derecha, chips a todo lo ancho) y el flasher y el editor
-solo se reestilan con CSS (paneles con borde grueso rosa, stepper con el paso actual en rosa y los hechos en
-dorado, botones cuadrados, pestañas del editor como control segmentado). No cambia la lógica del flasher ni del
-editor: solo se reestilan las clases que su DOM ya usa, y las páginas conservan sus ids (`#flasher`, `#editor`,
-`#beta-notice`, `#fw-version`, `#site-nav`). Solo usa fuentes del sistema: el sitio sigue sin cargar nada de otros
-servidores. Los créditos de RadioFoundry y las cabeceras SPDX de cada archivo se conservan. Al cambiar el CSS, sube
-el `?v=` de `tokens.css`/`site.css` en las páginas para que GitHub Pages no sirva la versión anterior en caché.
-`generator/build_dm32.py` inyecta además en cada regeneración la fila de chips bajo el titular de Flasher y Editor
-(`page.meta_*` en `generator/i18n/`) y el «404» grande de la página de error; el resto del aspecto de esas páginas es
-CSS puro.
+## Test locally
 
-## Probar en local
-
-Desde la carpeta **que contiene** este repositorio (para reproducir la subruta de GitHub Pages):
+From the folder **that contains** this repository (to reproduce the GitHub Pages subpath):
 
 ```sh
 python -m http.server 8000
 ```
 
-y abre <http://localhost:8000/dm32-web-cps-flasher/>.
+and open <http://localhost:8000/dm32-web-cps-flasher/>.
 
-## Publicación (GitHub Pages)
+## Publishing (GitHub Pages)
 
-Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, carpeta **/ (root)**.
-El archivo `.nojekyll` hace que Pages sirva los archivos tal cual. Todas las rutas son relativas.
+Settings → Pages → Build and deployment → Source: **Deploy from a branch**, Branch: **main**, folder **/ (root)**.
+The `.nojekyll` file makes Pages serve the files as they are. All paths are relative.
 
-## Apoya el proyecto
+## Desktop editor (Windows and Linux)
 
-¿Quieres soporte para otro radio? Si me regalas uno desde mi lista de deseos, puedo hacer firmware para él:
-**<https://throne.com/lyraarsgoetia>**
-
-También puedes apoyar el desarrollo del firmware y del flasher en Ko-fi: **<https://ko-fi.com/lyraarsgoetia>**
-
-## Créditos y licencias
-
-- **RadioFoundry** — flasher web, editor de codeplug y generador del sitio originales. MIT, © 2026 The RadioFoundry
-  Authors. <https://github.com/radiofoundry/radiofoundry>
-- **Open25-DM32** por tylerwatt12 — base del firmware (GPL-3.0). <https://github.com/tylerwatt12/Open25-DM32>
-- **Derivado P25/NXDN** por lyra XE1POC — firmware y esta adaptación del sitio.
-  <https://github.com/donttellmeimcute/DM32-nxdn-p25>
-- Gracias a **W5ADH** por su ayuda con el nuevo estilo del flasher.
-
-El código del sitio es MIT (`LICENSE`); cada archivo conserva su cabecera SPDX. La imagen del firmware es
-GPL-3.0-or-later (obra combinada; partes MIT, ISC, BSD-2-Clause, OFL-1.1): textos en `firmware/LICENSES/`. Ver `NOTICE`.
-
----
-
-## English
-
-To show A/B channels, press `*` then **7** from Home to enable **Dual Watch**. Press **#** then **1** to switch
-between A and B, or **#** then **3** to pick a different B channel. Under **Settings → Display**, set
-**Hide second watch pane** to **Off** and, for the upstream look, set **Visual style** to **RadioFoundry**.
-The visual style leaves all installed modes available. Change these settings on the radio.
-
-Web flasher and codeplug editor (CPS) for the **Baofeng DM-32UV** running **Open25-DM32**, the P25/NXDN derivative of
-RadioFoundry. Static site, everything runs in the browser; Spanish at the root, English under `/en/`.
-
-- **Browser:** Chrome or Edge on a desktop computer (Web Serial), over `https://` or `localhost`.
-- **Read radio:** with this project's firmware running, the editor can read the Baofeng DM-36 over a programming cable
-  and the Baofeng DM-1701 and TYT MD-UV390 (5 W and 10 W Plus) over USB.
-- **RT-950 Pro (experimental):** with the `RT950_CPS` firmware, leave **VFO & CH → Digital UART = Off** (diagnostic UART mode cannot serve a CPS session), then use the main **Codeplug Editor → USB / cable → Read from Radio**. Edit Radio, Channels, Contacts and Zones, then **Write to Radio**. YSF channels offer DN and VW. The first native configuration is independent of the factory codeplug; factory channels are not imported. Firmware installation/recovery still uses the separate RT-950 BTF installer. See [RT-950 CPS details](docs/rt950-cps.md).
-- **DM36 Bluetooth (experimental):** with a Bluetooth-enabled DM36 firmware build, select **Settings → Connections →
-  Host port → Bluetooth** on the radio. In the web editor choose **DM36 Bluetooth (experimental)** under **Radio connection**,
-  click **Read from Radio**, then select **ET25SE_BLE**. This needs a browser with Web Bluetooth over HTTPS or localhost.
-  Keep the radio nearby and the page open. Nearby devices can connect while this host port is enabled; select **Cable**
-  on the radio when finished. Both radio and editor default to cable. Bluetooth supports codeplug data; firmware
-  installation/recovery require the cable, and headset audio/PTT are not implemented. Automated mock-device tests pass;
-  verification with a physical DM-36 is pending.
-- **Update mode:** radio off, hold PTT + SK1 while switching it on, green LED. The flasher usually only asks you to
-  switch the radio off and on.
-- **AMBE policy:** no AMBE codec, no `rfoundry_dm32.codec.bin` and no Baofeng stock firmware in this repository. The
-  hosted image has no codec; the flasher takes the codec from the radio's own flash or from a stock file the user picks
-  and merges it in the browser only.
-- **Experimental firmware:** P25 and NXDN voice work both ways on the radio; APRS and some features are untested on air.
-- **Codec:** only DMR and NXDN voice need the AMBE codec; P25 voice runs on the firmware's own IMBE vocoder, so FM and
-  P25 work on an install without the codec.
-- **New firmware:** package it with `tools/release.py` in the firmware tree, then `python tools/set_firmware.py
-  <manifest.json>` here (updates `firmware/dm32/` and `data/releases.json`).
-- **Privacy:** flash logs and uploads to the RadioFoundry backend are disabled. Abacus counts visits by page
-  language and approximate country without cookies or radio data. Country.is estimates the country from the
-  connection's IP address. The site only uses the returned country code for counting.
-- **Look:** `static/css/tokens.css` and the last block of `static/css/site.css` (system fonts only, RadioFoundry credits kept);
-  every page starts with a Ko-fi and Throne support bar, in the page flow (it never covers the content).
-- **Credits:** RadioFoundry Authors (MIT, original flasher/editor), Open25-DM32 by tylerwatt12 (GPL-3.0 firmware base),
-  P25/NXDN derivative by lyra XE1POC. Site code MIT (`LICENSE`), firmware GPL-3.0-or-later (`firmware/LICENSES/`).
-  Thanks to **W5ADH** for helping with the flasher’s new look.
-- **Support:** want firmware for another radio? Gift one from my wishlist: <https://throne.com/lyraarsgoetia>.
-  Support development on Ko-fi: <https://ko-fi.com/lyraarsgoetia> (also in every page's footer).
-
-## Editor de escritorio (Windows y Linux)
-
-`electron/` empaqueta el HTML offline único del editor como aplicación nativa, con Web Serial habilitado (lee y
-escribe la radio por el cable, cosa que el HTML suelto no puede). Los instaladores los construye
-`.github/workflows/desktop.yml` — instalador NSIS y .zip portable para Windows, AppImage y .deb para Linux — y
-están en [releases](https://github.com/donttellmeimcute/dm32-web-cps-flasher/releases) (tag `editor-v*`).
+`electron/` packages the editor's single offline HTML file as a native app with Web Serial enabled (it reads and writes
+the radio over the cable, which the standalone HTML file can't). The installers are built by
+`.github/workflows/desktop.yml` (NSIS installer and portable .zip for Windows, AppImage and .deb for Linux).
 
 ```sh
-cd electron && npm install && npx electron-builder --win   # o --linux
+cd electron && npm install && npx electron-builder --win   # or --linux
 ```
+
+## Credits and licenses
+
+- **RadioFoundry**: the original web flasher, codeplug editor and site generator. MIT, © 2026 The RadioFoundry
+  Authors. <https://github.com/radiofoundry/radiofoundry>
+- **Open25-DM32** by tylerwatt12: the firmware base (GPL-3.0). <https://github.com/tylerwatt12/Open25-DM32>
+- **P25/NXDN derivative** by lyra XE1POC: the firmware and the original adaptation of this site.
+  <https://github.com/donttellmeimcute/DM32-nxdn-p25>
+
+The site code is MIT (`LICENSE`); each file keeps its SPDX header. The firmware image is GPL-3.0-or-later (a combined
+work; parts MIT, ISC, BSD-2-Clause, OFL-1.1): texts in `firmware/LICENSES/`. See `NOTICE`.
