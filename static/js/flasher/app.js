@@ -923,20 +923,8 @@ function startView() {
 				choice("help", "?"), h("a", { class: "choice", href: HOME + "codeplug/index.html#dm32-clone" },
 					h("strong", {}, t("flash.dm32.clone")), h("span", { class: "small muted" }, t("flash.dm32.clone_text"))), h("a", { class: "choice", href: `${HOME}codeplug/index.html#startup-image` },
 					h("strong", {}, t("flash.task.startup_image")), h("span", { class: "small muted" }, t("flash.task.startup_image.text"))))),
-		h("details", { class: "small" }, h("summary", {}, t("flash.start.privacy_title")), h("p", {}, t("flash.start.privacy"))),
-		h("p", { class: "small muted" }, S.sim ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))
-			: simLinks()));
-}
-
-// The practice links: the first radio, and the first one flashed through the C7 stub on stock firmware and on RadioFoundry
-function simLinks() {
-	const link = (hash, text) => h("a", { href: hash, onclick: () => setTimeout(() => location.reload(), 0) }, text);
-	const c7 = S.data.radios.find((r) => r.flash.backend === "c7000-stub");
-	// a radio the page can take over from another open firmware (openfw.js)
-	const open = S.data.radios.find((r) => openfw.supported(S.data.fb.boards[r.flash.board]));
-	return [link("#sim", t("flash.sim.try")), ...(open ? [" · ", link(`#sim=${open.id}-openfw`, t("flash.sim.try_openfw"))] : []),
-		...(c7 ? [" · ", link(`#sim=${c7.id}-stock`, t("flash.sim.try_c7000", { name: c7.model })),
-			" · ", link(`#sim=${c7.id}`, t("flash.sim.try_c7000_rfoundry"))] : [])];
+		// a simulation reached through its #sim address can still be left
+		S.sim && h("p", { class: "small muted" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
