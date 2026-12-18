@@ -64,7 +64,7 @@ def precache_list():
 
 def manifest(entries):
     doc = {
-        "name": "DM32 Web CPS & Flasher",
+        "name": "Casa de Stallion WebCPS & Flasher",
         "short_name": "DM32 CPS",
         "description": "Flash the DM-32UV and edit its codeplug in the browser. Works without a connection once installed.",
         "start_url": "en/codeplug/",
