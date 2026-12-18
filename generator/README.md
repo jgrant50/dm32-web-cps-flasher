@@ -15,7 +15,7 @@ generador de RadioFoundry. Se ejecutan en Linux/WSL con el árbol ya compilado:
 - `p25_data.py SITIO`: da nombre y ayuda a las funciones P25/NXDN en `data/features.json` y las añade a las variantes
   de la DM-32UV en `data/radios.json` (el árbol de RadioFoundry no las trae). `gen.sh` lo ejecuta.
 
-`gen.sh` copia el sitio nuevo **encima** del repositorio (ya no lo borra: `.git`, `android/` y `generator/` se quedan) y
+`gen.sh` copia el sitio nuevo **encima** del repositorio (ya no lo borra: `.git` y `generator/` se quedan) y
 conserva el CSS del repositorio (`static/css`, el aspecto propio). La pestaña de Throne y los textos de voz/códec del
 flasher salen de `templates/base.html` e `i18n/`.
 

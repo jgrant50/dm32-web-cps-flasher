@@ -30,9 +30,9 @@ def icons():
     except ImportError:
         print("PIL missing: icons left as they are")
         return
-    src = ROOT / "android/app/src/main/res/drawable-nodpi/ic_launcher.png"
+    src = STATIC / "img" / "icon-512.png"
     if not src.is_file():
-        print("no launcher icon: icons left as they are")
+        print("no icon-512.png: icons left as they are")
         return
     img = Image.open(src).convert("RGBA")
     for size in (192, 512):

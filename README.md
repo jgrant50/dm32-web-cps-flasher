@@ -19,7 +19,7 @@ Both tools have a practice mode that needs no radio: `en/flash/#sim=dm32-stock` 
 
 > **17 Nov 2026: new base.** The firmware is now built on current RadioFoundry (DMR Tier III, AM, NXDN96, AES-256 on
 > DMR, P25 and NXDN, Motorola-style talk-permit tones). AES keys live in the codeplug keyring: load them again after
-> updating. Details in [DM32-nxdn-p25](https://github.com/donttellmeimcute/DM32-nxdn-p25).
+> updating. Details in [DM32-nxdn-p25](https://github.com/jgrant50/DM32-nxdn-p25).
 
 > **Experimental firmware.** P25 and NXDN voice were verified both ways on the previous base. On the new base the
 > image boots on the radio, but voice and encryption have not yet been tested on the air. Always keep the backup the

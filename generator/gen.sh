@@ -104,7 +104,7 @@ if [ -f "$OUT/static/js/pwa.js" ]; then
 	(cd "$W/site" && python3 "$OUT/tools/make_pwa.py" && python3 "$OUT/tools/offline_zip.py") || true
 fi
 
-# copied over the repository, never a rm -rf of it: .git, android/ and generator/ stay; git status shows the rest
+# copied over the repository, never a rm -rf of it: .git and generator/ stay; git status shows the rest
 mkdir -p "$OUT"; rm -rf "$OUT/firmware/dm32"
 cp -r "$W/site/." "$OUT/"
 echo "site written to $OUT"
