@@ -49,5 +49,32 @@ class EditorRadios(unittest.TestCase):
         self.assertIn(sync_cps.PHASE2_NOTE.strip(), generator)
 
 
+class PackagedRadios(unittest.TestCase):
+    """The DM-32-only site checks the package's DM-32 entry and tolerates the DM-36 entry newer packages carry."""
+    def dm32_only_site(self):
+        data = site(True)
+        data["radios"] = data["radios"][:1]
+        return data
+
+    def test_dm32_alone_matches(self):
+        packaged = site(False)
+        packaged["radios"] = packaged["radios"][:1]
+        self.assertTrue(sync_cps.packaged_radios_match(packaged, self.dm32_only_site()))
+
+    def test_a_dm36_editor_entry_is_tolerated(self):
+        packaged = site(False)
+        packaged["radios"][1] = {k: packaged["radios"][1][k] for k in ("id", "name", "codeplug")}
+        self.assertTrue(sync_cps.packaged_radios_match(packaged, self.dm32_only_site()))
+
+    def test_a_changed_dm32_or_another_radio_is_refused(self):
+        packaged = site(False)
+        packaged["radios"] = packaged["radios"][:1]
+        packaged["radios"][0]["config"]["full"].append("M17")
+        self.assertFalse(sync_cps.packaged_radios_match(packaged, self.dm32_only_site()))
+        packaged = site(False)
+        packaged["radios"][1] = {"id": "md380", "name": "TYT MD-380"}
+        self.assertFalse(sync_cps.packaged_radios_match(packaged, self.dm32_only_site()))
+
+
 if __name__ == "__main__":
     unittest.main()

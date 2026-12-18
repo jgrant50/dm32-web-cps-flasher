@@ -19,13 +19,24 @@ PHASE2_NOTE = " The P25 Phase 2 preset adds experimental TDMA reception on P25T 
 # These tests need the site's flasher, board catalogs and installed editor digest.
 # Run them on the assembled site before the sync job can commit it.
 SITE_ONLY_TESTS = (
-    "custom-modes.test.mjs",
+    "custom-modes.test.mjs", "extended-radio.test.mjs",
     "phase2-flasher.test.mjs", "backup-and-cable.test.mjs",
     "backup-recovery.test.mjs", "loader-entry.test.mjs",
 )
 CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
 ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
 PAGES = ("en/codeplug/index.html",)
+
+
+def packaged_radios_match(packaged, site_radios):
+    """The package's DM-32 entry is the site's. Old packages list the DM-32 alone; newer ones add a DM-36 editor entry
+    ({id, name, codeplug}), which this DM-32-only site leaves out: the editor reads the site's own data/radios.json."""
+    site = editor_radios(site_radios)
+    dm32 = [r for r in site["radios"] if r["id"] == "dm32"]
+    rows = packaged.get("radios", [])
+    others = rows[1:]
+    return (dict(packaged, radios=rows[:1]) == dict(site, radios=dm32) and len(others) <= 1 and
+            all(r.get("id") == "dm36" and set(r) <= {"id", "name", "codeplug"} for r in others))
 
 
 def editor_radios(site_radios):
@@ -86,16 +97,10 @@ def install(archive, version, digest):
                 target.write_bytes(z.read(name))
             if not (stage / "static/js/editor/app.js").is_file():
                 raise ValueError("Missing CPS entry point")
-            # Old packages contain the DM-32 alone. New packages also identify the DM-36
-            # over the programming cable. Compare against the site's authoritative maps.
+            # Compare the package's board definition against the site's authoritative map
             packaged_radios = json.loads(z.read("data/radios.json"))
             catalog = ROOT / "data/radios.json"
-            site_radios = editor_radios(json.loads(catalog.read_bytes()))
-            dm32 = next(r for r in site_radios["radios"] if r["id"] == "dm32")
-            dm36 = next(r for r in site_radios["radios"] if r["id"] == "dm36")
-            dm36_editor = {k: dm36[k] for k in ("id", "name", "codeplug")}
-            allowed = [dict(site_radios, radios=rows) for rows in ([dm32], [dm32, dm36_editor])]
-            if packaged_radios not in allowed:
+            if not packaged_radios_match(packaged_radios, json.loads(catalog.read_bytes())):
                 raise ValueError("Packaged CPS board definition differs from the site; review before publishing")
             packaged_pages = {}
             for path in PAGES:
