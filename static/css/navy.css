@@ -10,8 +10,8 @@
   --font-display: var(--font-sans);
   --radius: 12px;
   --radius-sm: 8px;
-  --wrap: 1720px;
-  --gutter: clamp(10px, 1.6vw, 20px);
+  --wrap: none;
+  --gutter: clamp(8px, 0.8vw, 12px);
   --bg: #eef2f8;
   --surface: #ffffff;
   --surface-2: #e5ebf4;
@@ -202,7 +202,8 @@ table.grid tr.selected td { background: var(--accent-soft); }
 
 /* Wide layout: content runs close to the window edges */
 .page-codeplug .wrap { max-width: none; }
-.page-head.wrap { max-width: calc(var(--wrap) - 2 * var(--gutter)); }
+.page-head.wrap { max-width: none; }
+.section, .wrap.section { padding-left: var(--gutter); padding-right: var(--gutter); }
 .page-codeplug .page-head.wrap { max-width: none; }
 
 @media (max-width: 620px) {
