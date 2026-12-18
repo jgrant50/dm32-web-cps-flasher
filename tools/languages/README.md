@@ -4,7 +4,7 @@
 
 Para instalar **Full** en inglés, selecciona el modelo, **Full** y luego **English** en el idioma del firmware. Los cinco idiomas están disponibles para cada perfil publicado. No hace falta compilar ninguna de las combinaciones de modos digitales del catálogo.
 
-La descarga incluye las imágenes ya compiladas. Para usarlas abre **Abrir flasher.cmd** en Windows o ejecuta **python3 tools/serve_flasher.py** desde la raíz del proyecto. La instalación requiere un navegador con Web Serial o WebUSB, según la radio. Antes de escribir verifica modelo, potencia y banda. Conserva una copia del codeplug, la calibración y el firmware de fábrica.
+La descarga incluye las imágenes ya compiladas. Para usarlas ejecuta **python3 tools/serve_flasher.py** desde la raíz del proyecto. La instalación requiere un navegador con Web Serial o WebUSB, según la radio. Antes de escribir verifica modelo, potencia y banda. Conserva una copia del codeplug, la calibración y el firmware de fábrica.
 
 En la cabecera se elige el idioma de la web. En **Instalar → Firmware** y en **Actualizar**, la variante y el idioma de la radio se seleccionan por separado. Al cambiar de idioma se descarta cualquier archivo previamente seleccionado. La web usa las imágenes verificadas del catálogo. Para combinaciones personalizadas sin imagen publicada muestra el comando de compilación local. La web no modifica un archivo externo que cargues manualmente.
 
