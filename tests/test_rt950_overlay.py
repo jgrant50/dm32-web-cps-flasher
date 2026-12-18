@@ -68,8 +68,8 @@ class Rt950OverlayTest(unittest.TestCase):
         fixture = base64.b64encode((ROOT / "tests/fixtures/rt950-native-default.bin").read_bytes()).decode()
         with zipfile.ZipFile(ROOT / "downloads/dm32-codeplug-editor-offline.zip") as archive:
             self.assertIsNone(archive.testzip())
-            self.assertEqual(set(archive.namelist()), {"LEEME-README.txt", "codeplug-editor-es.html", "codeplug-editor-en.html"})
-            for language in ("es", "en"):
+            self.assertEqual(set(archive.namelist()), {"README.txt", "codeplug-editor-en.html"})
+            for language in ("en",):
                 html = archive.read(f"codeplug-editor-{language}.html").decode()
                 script = next(s for s in re.findall(r"<script>(.*?)</script>", html, re.S) if "window.__modules" in s)
                 starts = list(re.finditer(r"^\{ // (static/[^\n]+)\n", script, re.M))
