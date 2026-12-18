@@ -1523,5 +1523,9 @@
  "Next page": "次のページ",
  "Select a decoder": "デコーダを選択",
  "Skip unknown": "不明な信号を除外",
- "Stop RX": "受信停止"
+ "Stop RX": "受信停止",
+ "Battery display": "電池の表示",
+ "Icon": "アイコン",
+ "Percentage": "パーセント",
+ "Icon and %": "アイコンと%"
 }

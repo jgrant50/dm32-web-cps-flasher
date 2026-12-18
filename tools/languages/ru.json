@@ -1523,5 +1523,9 @@
  "Next page": "След. стр.",
  "Select a decoder": "Выбор декодера",
  "Skip unknown": "Пропуск неизвестных",
- "Stop RX": "Стоп приёма"
+ "Stop RX": "Стоп приёма",
+ "Battery display": "Индикатор батареи",
+ "Icon": "Значок",
+ "Percentage": "Проценты",
+ "Icon and %": "Значок и %"
 }
