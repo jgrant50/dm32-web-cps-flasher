@@ -197,8 +197,16 @@ not RadioFoundry's flash addresses. See [RT-950 CPS compatibility and protocol](
 
 ## Updating the image when there is a new build
 
-The `Sync firmware` action checks the DM32-nxdn-p25 release every 15 minutes. It checks the SHA-256 of the firmware and
-of the CPS ZIP, matches the version and image the editor declares, and tests the codeplug before publishing both in
+The flasher reads its firmware list (`data/releases.json`) and every image only from this site.
+
+The `Sync firmware` action checks the latest release of
+[jgrant50/DM32-nxdn-p25](https://github.com/jgrant50/DM32-nxdn-p25) (`FIRMWARE_REPO` at the top of
+`.github/workflows/sync-firmware.yml`) every 15 minutes. A release needs the firmware images and manifests,
+`SHA256SUMS`, `dm32-codeplug-editor.zip` and `dm32-languages.zip`; until one has the language packs, the site keeps the
+firmware it has. The experimental DM-36 and MD-UV390 images still come from the original author's repositories
+(`FIRMWARE_OWNER` in `tools/sync_experimental.py`).
+
+For each DM-32 release, the sync checks the SHA-256 of the firmware and of the CPS ZIP, matches the version and image the editor declares, and tests the codeplug before publishing both in
 the same commit. It also regenerates the downloadable editor and the PWA cache. If the firmware is already installed,
 the digest in `data/cps-release.json` detects a pending CPS. The editor pages load the release's modules from
 `static/cps/<sha256>/js/`. The Bluetooth layer is applied after the ZIP is verified: `digest` keeps that file's SHA-256
@@ -226,7 +234,7 @@ By hand:
    This copies the image and its manifest to `firmware/dm32/` (removing the old ones), rewrites `data/releases.json`
    and `firmware/dm32/SHA256SUMS`, and refuses if the manifest is not for the DM-32, says it includes the codec, or the
    image does not match.
-3. Also publish the corresponding source code at <https://github.com/donttellmeimcute/DM32-nxdn-p25> (GPL).
+3. Also publish the corresponding source code at <https://github.com/jgrant50/DM32-nxdn-p25> (GPL).
 
 After changing pages or static files, run `python tools/make_pwa.py` to rebuild the service worker, and
 `python tools/offline_zip.py` if the codeplug editor page changed.

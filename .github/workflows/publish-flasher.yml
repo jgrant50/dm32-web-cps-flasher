@@ -79,7 +79,7 @@ jobs:
           set -euo pipefail
           if [[ "$EVENT" == schedule ]] && false &&
             curl -fsS --max-time 20 -H 'Cache-Control: no-cache' \
-              "https://donttellmeimcute.github.io/dm32-web-cps-flasher/data/releases.json?rev=$(git rev-parse HEAD)" \
+              "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data/releases.json?rev=$(git rev-parse HEAD)" \
               -o "$RUNNER_TEMP/live.json" &&
             cmp -s "$RUNNER_TEMP/live.json" data/releases.json; then
             echo "deploy=false" >> "$GITHUB_OUTPUT"
@@ -116,7 +116,7 @@ jobs:
           EN_SHA: ${{ needs.prepare.outputs.english }}
         run: |
           set -euo pipefail
-          base="https://donttellmeimcute.github.io/dm32-web-cps-flasher"
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
           for attempt in {1..12}; do
             check="?check=${GITHUB_RUN_ID}-$attempt"
             if curl -fsSL --max-time 20 "$base/data/firmware-languages.json$check" -o index.json &&

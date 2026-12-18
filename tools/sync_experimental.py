@@ -13,7 +13,9 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "data/releases.json"
-OWNER = "donttellmeimcute"
+# Owner of the MD-UV390-firmware and DM36-firmware repositories whose releases this installs. Still the original
+# author's: this site's owner has no copies of those repositories. Set FIRMWARE_OWNER to use another account.
+OWNER = os.environ.get("FIRMWARE_OWNER", "donttellmeimcute")
 REPOS = (
     ("MD-UV390-firmware", "uv390", "uv390-", "", (
         ("mduv390-5w", "mduv380", "mduv380", "TYT MD-UV390 (5 W)", {"POWER": "5w"}),
