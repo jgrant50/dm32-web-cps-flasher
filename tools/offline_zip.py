@@ -146,7 +146,7 @@ def bundle(editor_entry):
 
 def page(lang):
     html = (ROOT / ("codeplug" if lang == "es" else f"{lang}/codeplug") / "index.html").read_text(encoding="utf-8")
-    css = "\n".join((ROOT / "static/css" / f).read_text(encoding="utf-8") for f in ("tokens.css", "site.css", "station.css"))
+    css = "\n".join((ROOT / "static/css" / f).read_text(encoding="utf-8") for f in ("tokens.css", "site.css", "station.css", "navy.css"))
     html = STYLES.sub(lambda m: f"<style>\n{css}\n</style>" if m.group(1) == "tokens.css" else "", html, count=1)
     html = STYLES.sub("", html)
     entry = re.search(r'<script type="module" src="([^"]+/js/editor/app\.js)\?v=[^"]+"></script>', html)
