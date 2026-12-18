@@ -163,31 +163,6 @@ function cpsModule(radio) {
 	} });
 }
 
-test("DM36 codeplug read, changed-sector write, verification and reload work through fragmented GATT", async (t) => {
-	const { radios } = JSON.parse(readFileSync(new URL("../data/radios.json", import.meta.url)));
-	const model = empty();
-	model.channels.push(newChannel({ number: 1, name: "Simplex", rxHz: 146520000, txHz: 146520000 }));
-	const radio = new FakeCpsRadio({ board: "Baofeng DM-36", base: 0x700000, end: 0xE00000, image: encode(model).bytes, radioInfo: true });
-	const m = cpsModule(radio), s = await BluetoothStream.open(m.device, { writeGap: 0 });
-	const transport = new CpsSerial(s);
-	t.after(() => transport.close());
-	assert.equal((await transport.identify(radios)).radio.id, "dm36");
-	assert.equal(transport.id, "cps-bluetooth");
-	assert.equal(transport.chunk, 512);
-	const before = await transport.read({ iddb: false });
-	const modified = decode(before);
-	assert.equal(modified.channels[0].name, "Simplex");
-	modified.channels[0].name = "Bluetooth";
-	const want = encode(modified);
-	const written = await transport.write(want, before);
-	await transport.verify(want, written.plan);
-	await transport.finish();
-	assert.equal(decode(await transport.read({ iddb: false })).channels[0].name, "Bluetooth");
-	assert.ok(radio.commits > 0);
-	assert.equal(radio.reloads, 1);
-	assert.ok(m.writes.every(w => w.bytes.length <= BLE_CHUNK));
-});
-
 test("Bluetooth identification refuses another model", async (t) => {
 	const { radios } = JSON.parse(readFileSync(new URL("../data/radios.json", import.meta.url)));
 	const m = cpsModule(new FakeCpsRadio({ board: "DM-32UV", image: encode(empty()).bytes }));

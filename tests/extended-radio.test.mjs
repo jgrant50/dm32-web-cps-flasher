@@ -9,7 +9,6 @@ import { preferredFirmwarePreset } from "../static/js/flasher/custommodes.js";
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url));
 const json = (path) => JSON.parse(read(path));
 const fb = json("data/flash-boards.json");
-Object.assign(fb.boards, json("data/flash-dm36.json").boards);
 const { radios } = json("data/radios.json");
 const { releases } = json("data/releases.json");
 const extendedRadio = json("data/extended-radio.json");
@@ -45,9 +44,8 @@ function picker(id, profile = "extended-tx", editManifest = (m) => m) {
 test("both profiles are opt-in, never an automatic or custom-mode candidate", () => {
 	assert.deepEqual(Object.keys(extendedRadio).sort(), ["extended-fm", "extended-tx"]);
 	for (const catalog of Object.values(extendedRadio))
-		assert.deepEqual(Object.keys(catalog).sort(), ["dm32", "dm36", "mduv390-10w", "mduv390-5w"]);
+		assert.deepEqual(Object.keys(catalog).sort(), ["dm32"]);
 	assert.ok(!releases.some((r) => /-x(fm|tx)$/.test(r.version)));
-	assert.equal(picker("dm1701").selectedFirmwareRelease(), undefined);
 	for (const id of Object.keys(extendedRadio["extended-tx"]))
 		assert.ok(!Object.hasOwn(extendedRadio, preferredFirmwarePreset(releases, id)));
 });
@@ -65,10 +63,6 @@ for (const [profile, catalog] of Object.entries(extendedRadio)) {
 			assert.equal(manifest.version, rel.version);
 			assert.equal(manifest.image.sha256, rel.sha256);
 			assert.equal(image.length, rel.size);
-			if (manifest.board === "mduv380") {
-				const wrong = { POWER: id.endsWith("-5w") ? "10w" : "5w" };
-				await assert.rejects(verify(manifest, image, fb, manifest.board, wrong), /POWER=/);
-			}
 		});
 	}
 }

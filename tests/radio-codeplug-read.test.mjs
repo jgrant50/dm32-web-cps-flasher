@@ -14,10 +14,6 @@ const { radios } = JSON.parse(readFileSync(new URL("../data/radios.json", import
 
 for (const [id, board, base, end] of [
 	["dm32", "DM-32UV", 0x700000, 0xF00000],
-	["dm36", "Baofeng DM-36", 0x700000, 0xE00000],
-	["dm1701", "DM-1701", 0, 0xE00000],
-	["mduv390-5w", "MD-UV380", 0, 0xE00000],
-	["mduv390-10w", "MD-UV380 10W", 0, 0xE00000],
 ]) {
 	test(`reads ${id} at its firmware's codeplug addresses`, async (t) => {
 		const model = empty();

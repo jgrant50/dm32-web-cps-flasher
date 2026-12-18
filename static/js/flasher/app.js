@@ -398,15 +398,11 @@ const noScreen = () => hasNoScreen(S.radio);
 
 async function loadData() {
 	const get = async (name) => (await fetch(`${ROOT}data/${name}`)).json();
-	const [radios, features, variants, fb, site, dm36, catalog, extendedRadio] = await Promise.all([
-		...["radios.json", "features.json", "variants.json", "flash-boards.json", "site.json", "flash-dm36.json"].map(get),
+	const [radios, features, variants, fb, site, catalog, extendedRadio] = await Promise.all([
+		...["radios.json", "features.json", "variants.json", "flash-boards.json", "site.json"].map(get),
 		loadFirmwareCatalog(ROOT),
 		get("extended-radio.json").catch(() => ({})),
 	]);
-	Object.assign(fb.boards, dm36.boards);
-	Object.assign(fb.c7000.boards, dm36.c7000.boards);
-	fb.c7000.profiles.push(...dm36.c7000.profiles);
-	Object.assign(fb.c7000.codec_maps, dm36.c7000.codec_maps);
 	// repository texts in the page's language where the catalog overrides them (feature.<SWITCH>.*, variant.<id>.*)
 	const feats = features.features.map((f) => ({ ...f, title: tOr(`feature.${f.name}.title`, f.title), help: tOr(`feature.${f.name}.help`, f.help) }));
 	const vars = variants.variants.map((v) => ({ ...v, title: tOr(`variant.${v.id}.title`, v.title), summary: tOr(`variant.${v.id}.summary`, v.summary) }));
@@ -849,9 +845,7 @@ function render() {
 	S.reportStep = here;
 	// a step this browser can't run (no WebUSB or Web Serial): the manual install kit in its place
 	const missing = S.radio && !S.sim && missingApi(S.radio, S.task, step, { usb: usbSupported(), serial: serialSupported(), stub: stubRoute() });
-	const view = (missing && (() => S.radio.id === "dm36" ? panel(t("flash.prerelease.title"),
-		notice(t("flash.dm36.serial"), "info"), h("a", { href: ROOT + "firmware/dm36/source/dm36.md" }, t("flash.dm36.guide")))
-		: kitView(missing))) || (step === "restore" && bundleBackend(S.bundle)?.views.restore) || (S.radio && backend().views[step])
+	const view = (missing && (() => kitView(missing))) || (step === "restore" && bundleBackend(S.bundle)?.views.restore) || (S.radio && backend().views[step])
 		|| { update: updateView, radio: radioView, build: buildView, bundle: bundleView, symptom: symptomView, recover: recoverView, restart: restartView }[step];
 	if (!missing && transferStep()) app.append(h("p", { class: "notice bad" }, h("strong", {}, t("flash.stay_on_page"))));
 	app.append(view());
@@ -881,8 +875,8 @@ function prereleaseNotice() {
 	const repo = S.data.site.repo;
 	if (S.radio.flash.experimental) return h("div", { class: "notice prerelease", role: "note" },
 		h("p", {}, h("strong", {}, experimentalText(S.radio, "experimental")), " ", experimentalText(S.radio, "notice")),
-		h("p", {}, h("a", { href: new URL(S.radio.flash.experimental_guide || "firmware/dm36/source/dm36.md", new URL(ROOT, document.baseURI)).href },
-			experimentalText(S.radio, "guide"))));
+		S.radio.flash.experimental_guide ? h("p", {}, h("a", { href: new URL(S.radio.flash.experimental_guide, new URL(ROOT, document.baseURI)).href },
+			experimentalText(S.radio, "guide"))) : null);
 	return h("div", { class: "notice prerelease", role: "note" },
 		h("p", {}, h("strong", {}, t("flash.prerelease.title")), " ", t("flash.prerelease.text", { radio: S.radio.name })),
 		S.radio.flash.notice ? h("p", {}, h("strong", {}, S.radio.flash.notice)) : null,
@@ -1156,9 +1150,6 @@ function radioView() {
 		r.flash.experimental && ok ? h("span", { class: "small muted" }, experimentalText(r, "card")) : null,
 		...variantLines(r));
 	}));
-	// This firmware has its own BTF installer. Keep it outside the RadioFoundry board/codec pipeline.
-	const rt950 = S.task === "install" && !S.sim;
-	if (rt950) list.append(rt950Card());
 	const detect = button(t("flash.radio.detect"), async () => {
 		status.replaceChildren(h("p", { class: "muted" }, t("flash.now.connecting")));
 		try {
@@ -1180,26 +1171,8 @@ function radioView() {
 	}, { quiet: true });
 	const status = h("div");
 	S.forward(null);	// picking a radio is the step's action
-	return panel(t("flash.radio.title"), list, rt950 ? rt950SourceLinks() : null,
+	return panel(t("flash.radio.title"), list,
 		S.task === "help" ? null : h("p", { class: "small muted detect" }, t("flash.radio.detect_hint"), " ", detect), status);
-}
-
-const RT950_FLASHER = ROOT + "flash/rt950/?lang=" + LANG;
-const RT950_SOURCE = "https://github.com/donttellmeimcute/RT-950-Pro-Web-Flasher/blob/main/firmware/README.md";
-const RT950_LICENSE = "https://github.com/Hertzz58/Radtel-RT950-Pro-Firmware/blob/6c4d419b71eba8e227d9c0de322a51bbb1b755fc/LICENSE";
-
-function rt950Card() {
-	return h("a", { class: "choice", href: RT950_FLASHER, "data-radio": "rt950pro" },
-		h("strong", {}, "Radtel RT-950 Pro"),
-		h("span", { class: "small" }, t("flash.rt950pro.experimental")),
-		h("span", { class: "small muted" }, t("flash.rt950pro.card")),
-		h("span", { class: "small" }, t("flash.rt950pro.open")));
-}
-
-function rt950SourceLinks() {
-	return h("p", { class: "small muted" }, "RT-950 Pro: ",
-		h("a", { href: RT950_SOURCE, target: "_blank", rel: "noopener noreferrer" }, t("flash.rt950pro.source")), " · ",
-		h("a", { href: RT950_LICENSE, target: "_blank", rel: "noopener noreferrer" }, t("flash.rt950pro.license")));
 }
 
 // A radio card's hardware variants (board.toml [hardware] variants): which codes are supported, which in development,
@@ -1310,10 +1283,8 @@ function firmwarePresetNotice() {
 	const release = S.firmware?.manifest || selectedFirmwareRelease();
 	if (isExtendedProfile() && release)
 		return notice(t(S.firmwarePreset === "extended-tx" ? "flash.extended_tx.bench" : "flash.extended_fm.bench",
-			{ range: S.radio.flash.board === "mduv380" ? "200–260" : "200–350" }), "action");
+			{ range: "200–350" }), "action");
 	const paragraphs = [];
-	if (release?.board === "md9600" && firmwareReleases().some((r) => r.variant === "network"))
-		paragraphs.push(h("p", {}, t("flash.md9600.modes")));
 	if (isPhase2Release(release)) {
 		const omitted = phase2Omissions(release).map((name) => tOr(`flash.phase2.omits.${name}`, name));
 		paragraphs.push(h("p", {}, t("flash.phase2.receive")));
@@ -3273,8 +3244,6 @@ const kitArgs = () => ({ radio: S.radio, board: S.board, firmware: S.firmware, s
 // is random bytes
 function manualKitLine() {
 	if (S.sim || !S.radio) return null;
-	if (S.radio.id === "dm36")
-		return h("p", {}, h("a", { href: ROOT + "firmware/dm36/source/dm36.md" }, t("flash.dm36.guide")));
 	return kitLine(kitArgs);
 }
 
