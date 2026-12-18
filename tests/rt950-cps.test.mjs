@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { test } from "node:test";
 
-const page = new URL("../codeplug/index.html", import.meta.url);
+const page = new URL("../en/codeplug/index.html", import.meta.url);
 const entry = new URL(readFileSync(page,"utf8").match(/<script type="module" src="([^"]+\/js\/editor\/app\.js[^"]*)"/)[1],page);
 const load = path => import(new URL("../"+path,entry));
 const fmt = await load("codeplug/rt950-format.js");

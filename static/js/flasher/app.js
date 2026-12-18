@@ -62,7 +62,7 @@ import { showBetaNotice } from "./beta.js?v=c16ffd9bbf";
 import { DROP_OK, START_KEEP, currentBuild, planUpdate } from "./update.js?v=c16ffd9bbf";
 import { languages, initialLanguage, localizedRelease, matchesLanguage } from "./languages.js?v=033f32d810";
 import { loadFirmwareCatalog } from "./releases.js?v=827afb9c73";
-import { SATELLITE_PRESET, availableModules, customFirmwareRelease, hasDstarGaussianTx, hasSatelliteTle, isPhase2Release, isStandardPreset, localBuildCommand, moduleEnabled, moduleMissingDependency, moduleOmissions, phase2Omissions, preferredFirmwarePreset } from "./custommodes.js?v=f0f56bccb1";
+import { SATELLITE_PRESET, availableModules, customFirmwareRelease, hasDstarGaussianTx, isPhase2Release, isStandardPreset, localBuildCommand, moduleEnabled, moduleMissingDependency, moduleOmissions, phase2Omissions, preferredFirmwarePreset } from "./custommodes.js?v=f0f56bccb1";
 import { readDfuInfo, choiceFor, hwoptAction, pendingHwopt, majorsFor, runsOriginal, BOOTLOADER } from "./origversion.js?v=c16ffd9bbf";
 import { readOriginal, deviceKind, spiSeconds, Guard } from "./origbackup.js?v=c16ffd9bbf";
 import { toSerial, CLICK_WAIT_MS } from "./netmode.js?v=c16ffd9bbf";
@@ -924,20 +924,8 @@ function startView() {
 				choice("help", "?"), h("a", { class: "choice", href: HOME + "codeplug/index.html#dm32-clone" },
 					h("strong", {}, t("flash.dm32.clone")), h("span", { class: "small muted" }, t("flash.dm32.clone_text"))), h("a", { class: "choice", href: `${HOME}codeplug/index.html#startup-image` },
 					h("strong", {}, t("flash.task.startup_image")), h("span", { class: "small muted" }, t("flash.task.startup_image.text"))))),
-		h("details", { class: "small" }, h("summary", {}, t("flash.start.privacy_title")), h("p", {}, t("flash.start.privacy"))),
-		h("p", { class: "small muted" }, S.sim ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))
-			: simLinks()));
-}
-
-// The practice links: the first radio, and the first one flashed through the C7 stub on stock firmware and on RadioFoundry
-function simLinks() {
-	const link = (hash, text) => h("a", { href: hash, onclick: () => setTimeout(() => location.reload(), 0) }, text);
-	const c7 = S.data.radios.find((r) => r.flash.backend === "c7000-stub");
-	// a radio the page can take over from another open firmware (openfw.js)
-	const open = S.data.radios.find((r) => openfw.supported(S.data.fb.boards[r.flash.board]));
-	return [link("#sim", t("flash.sim.try")), ...(open ? [" · ", link(`#sim=${open.id}-openfw`, t("flash.sim.try_openfw"))] : []),
-		...(c7 ? [" · ", link(`#sim=${c7.id}-stock`, t("flash.sim.try_c7000", { name: c7.model })),
-			" · ", link(`#sim=${c7.id}`, t("flash.sim.try_c7000_rfoundry"))] : [])];
+		// a simulation reached through its #sim address can still be left
+		S.sim && h("p", { class: "small muted" }, h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1003,10 +991,13 @@ async function connectForUpdate(status) {
 		? "p25-phase2" : S.current.preset || p.version?.preset;
 	S.firmware = null;
 	S.build = null;
-	const preferred = preferredFirmwarePreset(firmwareReleases(), r.id, installedPreset, p.features, p.version?.release);
+	// Satellite TLE is not offered on this site: a radio running the satellite preset is moved to Full.
+	let preferred = preferredFirmwarePreset(firmwareReleases(), r.id, installedPreset, p.features, p.version?.release);
+	if (preferred === SATELLITE_PRESET) preferred = "full";
 	if (preferred === "custom" && !S.radio.flash.experimental) {
 		S.firmwarePreset = "custom";
 		S.omittedModules = moduleOmissions(S.current.off, p.features);
+		S.omittedModules.add("satellite");
 	} else {
 		S.firmwarePreset = preferred === "custom" ? preferredFirmwarePreset(firmwareReleases(), r.id) : preferred;
 	}
@@ -1298,11 +1289,9 @@ function radioLanguagePicker(redraw) {
 
 function firmwarePresetPicker(redraw) {
 	const releases = firmwareReleases();
-	const fullTle = releases.some((r) => firmwarePresetId(r) === "full" && hasSatelliteTle(r));
 	const presets = [...new Set(releases
 		.filter((release) => release.variant !== "p25-phase2" || isPhase2Release(release))
-		.filter((release) => release.variant !== SATELLITE_PRESET || hasSatelliteTle(release))
-		.map(firmwarePresetId).filter((id) => isStandardPreset(id) || id === "network" || id === SATELLITE_PRESET || id === S.firmwarePreset))];
+		.map(firmwarePresetId).filter((id) => id !== SATELLITE_PRESET && (isStandardPreset(id) || id === "network" || id === S.firmwarePreset)))];
 	for (const profile of Object.keys(extendedProfiles)) {
 		if (extendedRadioRelease(profile)) presets.push(profile);
 	}
@@ -1314,7 +1303,7 @@ function firmwarePresetPicker(redraw) {
 			resetFirmwareChoice();
 			redraw();
 		} }, presets.map((id) => h("option", { value: id, selected: id === S.firmwarePreset },
-			tOr(`flash.preset.${id}`, id) + (id === "full" && fullTle ? " · Satellite TLE" : "")))));
+			tOr(`flash.preset.${id}`, id)))));
 }
 
 function firmwarePresetNotice() {
@@ -1331,11 +1320,6 @@ function firmwarePresetNotice() {
 		if (omitted.length) paragraphs.push(h("p", {}, t("flash.phase2.omits", { names: omitted.join(", ") })));
 		paragraphs.push(h("p", {}, t("flash.phase2.setup")));
 	}
-	if (hasSatelliteTle(release)) {
-		paragraphs.push(h("p", {}, t(release.variant === SATELLITE_PRESET ? "flash.tle.lean" : "flash.tle.enabled")));
-	} else if (release?.board === "dm32" && firmwareReleases().some(hasSatelliteTle)) {
-		paragraphs.push(h("p", {}, t("flash.tle.disabled")));
-	}
 	if (hasDstarGaussianTx(release)) paragraphs.push(h("p", {}, t("flash.dstar.gaussian_tx")));
 	return paragraphs.length ? h("div", { class: "notice info" }, ...paragraphs) : null;
 }
@@ -1350,7 +1334,7 @@ function ownFirmwareFields(redraw) {
 function customFirmwareOptions(redraw) {
 	const precompiled = selectedFirmwareRelease();
 	const busy = !!S.build && !S.build.error;
-	const controls = availableModules(firmwareReleases()).map(([id, label]) => {
+	const controls = availableModules(firmwareReleases()).filter(([id]) => id !== "satellite").map(([id, label]) => {
 		const fieldId = `firmware-mode-${id}`;
 		const input = h("input", {
 			id: fieldId, type: "checkbox", checked: moduleEnabled(id, S.omittedModules),

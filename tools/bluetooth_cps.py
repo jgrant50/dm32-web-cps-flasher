@@ -18,7 +18,7 @@ RT950_PATCH = ROOT / "generator/rt950-cps.patch"
 RFKV_PATCH = ROOT / "generator/rfkv.patch"
 RT10_KEY_PATCH = ROOT / "generator/rt10-keys.patch"
 OVERLAYS = ("dm36-bluetooth", "auto-digital", "serial-cable-filters", "p25-key-id-format", "rt950-native-cps-v1", "rt10-talkaround", "rfkv-channel-continuation", "flash-sums-retry")
-PAGES = ("codeplug/index.html", "en/codeplug/index.html")
+PAGES = ("en/codeplug/index.html",)
 CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
 ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
 MODULE_VERSION = re.compile(r'((?:\.\.?/)[^"\'\n?]+)\?v=[a-f0-9]+')

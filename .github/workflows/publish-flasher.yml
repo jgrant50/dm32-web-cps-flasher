@@ -58,7 +58,7 @@ jobs:
             fi
             python3 generator/p25_data.py .
             node --test generator/firmware-languages.test.mjs tests/extended-radio.test.mjs
-            node --test generator/auto-release-catalog.test.mjs generator/multiboard-auto.test.mjs generator/rt1000-auto.test.mjs generator/dm36-release.test.mjs generator/uv390-flasher.test.mjs generator/dm1701-flasher.test.mjs generator/md9600-flasher.test.mjs generator/bluetooth-cps.test.mjs tests/radio-codeplug-read.test.mjs tests/custom-modes.test.mjs tests/satellite-sync.test.mjs tests/phase2-flasher.test.mjs tests/rt950-cps.test.mjs generator/stock-dcs-bcd.test.mjs
+            node --test generator/auto-release-catalog.test.mjs generator/multiboard-auto.test.mjs generator/rt1000-auto.test.mjs generator/dm36-release.test.mjs generator/uv390-flasher.test.mjs generator/dm1701-flasher.test.mjs generator/md9600-flasher.test.mjs generator/bluetooth-cps.test.mjs tests/radio-codeplug-read.test.mjs tests/custom-modes.test.mjs tests/phase2-flasher.test.mjs tests/rt950-cps.test.mjs generator/stock-dcs-bcd.test.mjs
             git add -A data/firmware-languages.json firmware/languages/dm36 firmware/languages/mduv390-5w firmware/languages/mduv390-10w
             git add -A data/releases.json data/features.json data/radios.json firmware/dm36 firmware/uv390
             if git diff --cached --quiet; then
@@ -87,13 +87,7 @@ jobs:
           fi
           mkdir "$RUNNER_TEMP/site"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
-          test -s "$RUNNER_TEMP/site/satellite/index.html"
-          test -s "$RUNNER_TEMP/site/en/satellite/index.html"
-          test -s "$RUNNER_TEMP/site/static/js/tletool.js"
           python3 "$RUNNER_TEMP/site/tools/make_pwa.py" --worker-only
-          if curl -fsSL --max-time 30 https://www.amsat.org/tle/daily-bulletin.txt -o "$RUNNER_TEMP/amsat-tle.txt" && grep -q "^1 " "$RUNNER_TEMP/amsat-tle.txt" && grep -q "^2 " "$RUNNER_TEMP/amsat-tle.txt"; then
-            cp "$RUNNER_TEMP/amsat-tle.txt" "$RUNNER_TEMP/site/data/amsat-tle.txt"
-          fi
           echo "languages=$(sha256sum data/firmware-languages.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "english=$(sha256sum firmware/languages/dm32/full/en/dm32-full-en.bin | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
           echo "deploy=true" >> "$GITHUB_OUTPUT"
@@ -116,26 +110,6 @@ jobs:
     steps:
       - uses: actions/deploy-pages@v4
         id: deployment
-      - name: Verify published satellite pages
-        run: |
-          set -euo pipefail
-          BASE="https://donttellmeimcute.github.io/dm32-web-cps-flasher"
-          for path in satellite/index.html en/satellite/index.html; do
-            ready=false
-            for attempt in {1..12}; do
-              if curl -fsSL --max-time 15 -H 'Cache-Control: no-cache' "$BASE/$path?check=${GITHUB_SHA}-${attempt}" -o "$RUNNER_TEMP/satellite-check.html" &&
-                grep -q 'id="satellite-tle-push"' "$RUNNER_TEMP/satellite-check.html"; then
-                ready=true
-                break
-              fi
-              sleep 5
-            done
-            if [[ "$ready" != true ]]; then
-              echo "::error::Published satellite page unavailable: $path"
-              exit 1
-            fi
-          done
-
       - name: Verify published language catalog and DM32 Full English
         env:
           INDEX_SHA: ${{ needs.prepare.outputs.languages }}

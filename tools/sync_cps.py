@@ -19,13 +19,13 @@ PHASE2_NOTE = " The P25 Phase 2 preset adds experimental TDMA reception on P25T 
 # These tests need the site's flasher, board catalogs and installed editor digest.
 # Run them on the assembled site before the sync job can commit it.
 SITE_ONLY_TESTS = (
-    "satellite-sync.test.mjs", "custom-modes.test.mjs",
+    "custom-modes.test.mjs",
     "phase2-flasher.test.mjs", "backup-and-cable.test.mjs",
     "backup-recovery.test.mjs", "loader-entry.test.mjs",
 )
 CATALOG = re.compile(r'(<script type="application/json" id="i18n">)(.*?)(</script>)', re.S)
 ENTRY = re.compile(r'(<script type="module" src="(?:\.\./)+)static/(?:cps/[a-f0-9]{64}/)?js/editor/app\.js(?:\?v=[^"]+)?("></script>)')
-PAGES = ("codeplug/index.html", "en/codeplug/index.html")
+PAGES = ("en/codeplug/index.html",)
 
 
 def editor_radios(site_radios):

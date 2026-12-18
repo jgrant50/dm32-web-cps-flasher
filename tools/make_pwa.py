@@ -20,10 +20,8 @@ STATIC = ROOT / "static"
 PAGES = [
     "index.html", "flash/index.html", "codeplug/index.html",
     "en/index.html", "en/flash/index.html", "en/codeplug/index.html",
-    "ru/flash/index.html", "ja/flash/index.html", "ko/flash/index.html",
     "flash/radtel.js", "flash/rt1000/index.html", "flash/rt1000/text.js", "flash/rt1000/app.js", "flash/rt1000/protocol.js",
     "flash/rt950/index.html", "flash/rt950/text.js", "flash/rt950/app.js", "flash/rt950/style.css",
-    "satellite/index.html", "en/satellite/index.html",
 ]
 RUNTIME_ONLY = ("downloads/", "firmware/")  # cached on fetch, never precached
 
@@ -52,7 +50,7 @@ def precache_list():
             if not p.is_file():
                 continue
             rel = p.relative_to(ROOT).as_posix()
-            if rel == "data/amsat-tle.txt" or rel.startswith(RUNTIME_ONLY):
+            if rel.startswith(RUNTIME_ONLY):
                 continue
             if rel.startswith("static/cps/"):
                 # The directory already contains the immutable release digest.
@@ -65,10 +63,10 @@ def precache_list():
 
 def manifest(entries):
     doc = {
-        "name": "DM32 Web CPS & Flasher",
+        "name": "Casa de Stallion WebCPS & Flasher",
         "short_name": "DM32 CPS",
         "description": "Flash the DM-32UV and edit its codeplug in the browser. Works without a connection once installed.",
-        "start_url": "codeplug/",
+        "start_url": "en/codeplug/",
         "scope": "./",
         "display": "standalone",
         "background_color": "#14161a",
@@ -107,7 +105,6 @@ self.addEventListener("fetch", (e) => {{
 	if (req.method !== "GET") return;
 	const url = new URL(req.url);
 	if (url.origin !== location.origin) return;
-	if (url.pathname === new URL("data/amsat-tle.txt", self.registration.scope).pathname) return;
 	if (url.search.includes("check=")) return;	// the editor's own freshness check
 	if (url.pathname.startsWith(new URL("static/cps/", self.registration.scope).pathname)) {{
 		// The content digest identifies all module bytes; the entry point may also have a query string.

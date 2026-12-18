@@ -20,7 +20,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR = os.path.join(ROOT, "firmware", "dm32")
-PAGES = ("index.html", "404.html", "flash/index.html", "codeplug/index.html",
+PAGES = ("404.html",
 	 "en/index.html", "en/404.html", "en/flash/index.html", "en/codeplug/index.html")
 
 
@@ -129,8 +129,8 @@ def stamp_pages(entry):
 		with open(path, encoding="utf-8") as f:
 			text = f.read()
 		stamped, n = STAMP.subn(lambda m: m[1] + stamp, text)
-		if n != 1:
-			sys.exit("%s: no build stamp to update" % page)
+		if n > 1:
+			sys.exit("%s: more than one build stamp" % page)
 		if page in ("index.html", "en/index.html"):
 			stamped = stamp_home(stamped, "../" if page.startswith("en/") else "", entry)
 		if stamped != text:

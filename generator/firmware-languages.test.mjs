@@ -94,22 +94,14 @@ test("the custom picker reaches every mode combination in every language", () =>
 	}
 });
 
-test("all five pages preserve message placeholders and link to the matching installers", () => {
-	const page = code => read((code === "es" ? "" : code + "/") + "flash/index.html").toString();
-	const strings = html => JSON.parse(html.match(/id="i18n">(.*?)<\/script>/)[1]);
-	const placeholders = s => (s.match(/\{\w+\}/g) || []).sort();
-	const base = strings(page("en"));
-	for (const code of codes) {
-		const html = page(code);
-		const messages = strings(html);
-		assert.ok(html.includes('<html lang="' + code + '"'));
-		for (const board of ["rt950","rt1000"]) assert.ok(html.includes(board + "/?lang=" + code));
-		for (const language of codes) assert.ok(html.includes('lang="' + language + '" hreflang="' + language + '"'));
-		for (const [key, value] of Object.entries(base)) {
-			assert.ok(messages[key], code+" "+key);
-			assert.deepEqual(placeholders(messages[key]), placeholders(value), code+" "+key);
-		}
-	}
+test("the flasher page is English only", () => {
+	// the site is English only: one flasher page, no language menu, no links to the Radtel installers
+	const html = read("en/flash/index.html").toString();
+	const messages = JSON.parse(html.match(/id="i18n">(.*?)<\/script>/)[1]);
+	assert.ok(html.includes('<html lang="en"'));
+	assert.ok(!html.includes("hreflang="));
+	for (const board of ["rt950", "rt1000"]) assert.ok(!html.includes(board + "/?lang="));
+	for (const [key, value] of Object.entries(messages)) assert.equal(typeof value, "string", key);
 });
 
 test("every legal DM32 digital-mode selection has a prebuilt image in each language", () => {
