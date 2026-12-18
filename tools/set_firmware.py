@@ -129,8 +129,8 @@ def stamp_pages(entry):
 		with open(path, encoding="utf-8") as f:
 			text = f.read()
 		stamped, n = STAMP.subn(lambda m: m[1] + stamp, text)
-		if n != 1:
-			sys.exit("%s: no build stamp to update" % page)
+		if n > 1:
+			sys.exit("%s: more than one build stamp" % page)
 		if page in ("index.html", "en/index.html"):
 			stamped = stamp_home(stamped, "../" if page.startswith("en/") else "", entry)
 		if stamped != text:
