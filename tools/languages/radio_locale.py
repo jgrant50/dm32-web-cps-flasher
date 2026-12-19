@@ -39,6 +39,11 @@ def prepare_bubbles(ui):
     if source.count(guard) != 1:
         raise ValueError(f'{path}: cannot locate the Bubbles text renderer')
     source = source.replace(guard, fixed)
+    # The network-link series' Bubble lists wrap their text at the smallest Saira face: through gfx here too.
+    wrap = '\treturn cu_sw(&cu_saira[0], s);\n'
+    if source.count(wrap) == 1:
+        source = source.replace(wrap, '#if CONFIG_UI_BUBBLE_FONT && !UI_EXTENDED\n' + wrap +
+                                '#else\n\treturn gfx_text_width(ui_layout.small, s);\n#endif\n')
     # A Russian value such as Светло-розовый needs 112 px at 8 px per glyph.
     source = source.replace('frame->val, vfg, CU_RIGHT, avail / 2)',
                             'frame->val, vfg, CU_RIGHT, UI_CYRILLIC ? avail * 3 / 5 : avail / 2)')
