@@ -133,9 +133,10 @@ downloads the report so you can attach it to an issue.
 
 The flasher reads its firmware list (`data/releases.json`) and every image only from this site.
 
-The `Sync firmware` action checks the latest release of
+The `Sync and publish` action checks the latest release of
 [jgrant50/DM32-nxdn-p25](https://github.com/jgrant50/DM32-nxdn-p25) (`FIRMWARE_REPO` at the top of
-`.github/workflows/sync-firmware.yml`) every 15 minutes. A release needs the firmware images and manifests,
+`.github/workflows/sync-firmware.yml`) when the firmware repository asks for it, hourly, and on every push to main. It
+then deploys the site to GitHub Pages when the sync committed something or main changed. A release needs the firmware images and manifests,
 `SHA256SUMS`, `dm32-codeplug-editor.zip` and `dm32-languages.zip`; until one has the language packs, the site keeps the
 firmware it has.
 
@@ -145,8 +146,8 @@ the digest in `data/cps-release.json` detects a pending CPS. The editor pages lo
 `static/cps/<sha256>/js/`. The site's editor changes are applied after the ZIP is verified: `digest` keeps that file's SHA-256
 and `editor_digest` identifies the resulting modules, including the local changes.
 
-You can start the sync from Actions › Sync firmware. To request it from the firmware repository, set `FLASHER_TOKEN`
-there with Actions permission on the site repository.
+You can start the sync from Actions › Sync and publish › Run workflow. To request it from the firmware repository, set
+`RELEASE_TOKEN` there with Actions permission on the site repository.
 
 By hand:
 

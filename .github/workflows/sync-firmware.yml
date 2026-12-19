@@ -1,30 +1,28 @@
 # SPDX-License-Identifier: MIT
-# Installs the latest release of the firmware repository below (FIRMWARE_REPO) on this site: when the firmware version or matching CPS archive changes, the
-# release's firmware images and manifests are checked against its SHA256SUMS and put in place by
-# tools/set_firmware.py (which refuses an image with the codec), and the change is committed. GitHub Pages then serves
-# it and the flasher offers it. Runs every 15 minutes, by hand (Actions > Sync firmware), or when the firmware
-# repository's Firmware workflow asks for it.
-name: Sync firmware
+# Sync and publish: keeps the GitHub Pages site up to date in one workflow.
+#  1. sync: installs the latest release of the firmware repository below (FIRMWARE_REPO) when the firmware version, the
+#     language packs or the matching CPS archive changed. The release's images and manifests are checked against its
+#     SHA256SUMS and put in place by tools/set_firmware.py (which refuses an image with the codec), and the change is
+#     committed to main.
+#  2. prepare + deploy: tests the site and deploys main to GitHub Pages, then checks the live language catalog.
+#     Runs after every push to main, a manual run, or a sync that committed something; a scheduled check that finds
+#     nothing new deploys nothing.
+# Triggers: every push to main, hourly, by hand (Actions > Sync and publish > Run workflow), or when the firmware
+# repository's Firmware workflow asks for it (it runs this file by name: keep it sync-firmware.yml).
+name: Sync and publish
 
 on:
-  # A deliberate change to the sync workflow can also request an immediate refresh.
-  # Do not watch generated firmware or manifests: sync commits must not loop.
+  # The sync's own commits use the built-in token, so they don't trigger another run: no loop.
   push:
     branches: [main]
-    paths:
-      - '.github/workflows/sync-firmware.yml'
-      - 'tools/firmware-sync-request.txt'
-      - 'tools/set_firmware.py'
-      - 'tools/languages/install_dm32.py'
-      - 'tools/languages/index.py'
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [firmware]
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   # The DM32-nxdn-p25 repository whose releases this site installs. A release needs the firmware images and manifests,
@@ -32,12 +30,17 @@ env:
   FIRMWARE_REPO: jgrant50/DM32-nxdn-p25
 
 concurrency:
-  group: sync-firmware
+  group: sync-and-publish
   cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    outputs:
+      committed: ${{ steps.result.outputs.committed }}
     steps:
       - uses: actions/checkout@v4
 
@@ -148,3 +151,82 @@ jobs:
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -m "Firmware, languages and CPS $VERSION from $FIRMWARE_REPO $TAG"
           git push origin HEAD:main
+
+      - name: Did the sync commit anything?
+        id: result
+        run: |
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then echo "committed=true"; else echo "committed=false"; fi >> "$GITHUB_OUTPUT"
+
+  prepare:
+    needs: sync
+    # A push or manual run deploys even if the sync step failed, so a site change never waits on a firmware problem
+    if: "!cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' || needs.sync.outputs.committed == 'true')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      languages: ${{ steps.site.outputs.languages }}
+      english: ${{ steps.site.outputs.english }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Phase 2 release synchronization
+        run: |
+          python3 -m unittest discover -s tests -p test_phase2_sync.py
+          python3 -m unittest discover -s tests -p test_sync_cps_radios.py
+          python3 -m unittest discover -s tests -p test_rt950_overlay.py
+          python3 generator/test_p25_data.py
+      - name: Check the DM-32 catalogs
+        run: |
+          set -euo pipefail
+          node --test generator/firmware-languages.test.mjs tests/extended-radio.test.mjs
+          node --test generator/auto-release-catalog.test.mjs generator/bluetooth-cps.test.mjs tests/radio-codeplug-read.test.mjs tests/custom-modes.test.mjs tests/phase2-flasher.test.mjs generator/stock-dcs-bcd.test.mjs
+      - name: Stage the Pages artifact
+        id: site
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          python3 "$RUNNER_TEMP/site/tools/make_pwa.py" --worker-only
+          echo "languages=$(sha256sum data/firmware-languages.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "english=$(sha256sum firmware/languages/dm32/full/en/dm32-full-en.bin | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+      - name: Verify published language catalog and DM32 Full English
+        env:
+          INDEX_SHA: ${{ needs.prepare.outputs.languages }}
+          EN_SHA: ${{ needs.prepare.outputs.english }}
+        run: |
+          set -euo pipefail
+          base="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          for attempt in {1..12}; do
+            check="?check=${GITHUB_RUN_ID}-$attempt"
+            if curl -fsSL --max-time 20 "$base/data/firmware-languages.json$check" -o index.json &&
+               echo "$INDEX_SHA  index.json" | sha256sum -c - &&
+               curl -fsSL --max-time 20 "$base/firmware/languages/dm32/full/en/dm32-full-en.bin$check" -o full-en.bin &&
+               echo "$EN_SHA  full-en.bin" | sha256sum -c -; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Live language catalog or DM32 Full English differs from the verified deployment"
+          exit 1

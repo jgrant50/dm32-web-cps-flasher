@@ -132,8 +132,8 @@ def stamp_pages(entry):
 		with open(path, encoding="utf-8") as f:
 			text = f.read()
 		stamped, n = STAMP.subn(lambda m: m[1] + stamp, text)
-		if n > 1:
-			sys.exit("%s: more than one build stamp" % page)
+		if n != 1:
+			sys.exit("%s: expected one build stamp in the footer" % page)
 		# the home page's firmware card, where the page has one (the redesigned home has none)
 		if page in ("index.html", "en/index.html") and 'id="fw-version"' in stamped:
 			stamped = stamp_home(stamped, "../" if page.startswith("en/") else "", entry)

@@ -1,12 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # These opt-in images are separate from the normal firmware and language catalogs.
-# Pin the exact sources for each board. Publication is a separate step.
+# Pin the exact sources for each board. Publication is a separate step. Runs only by hand (Actions > Extended radio
+# images > Run workflow).
 name: Extended radio images
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/extended-radio.yml', 'tools/dm32-extended-stack.patch']
 
 permissions:
   contents: read
