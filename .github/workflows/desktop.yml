@@ -1,13 +1,11 @@
 # SPDX-License-Identifier: MIT
 # Builds the desktop codeplug editor (electron/) for Windows and Linux: the offline one-file editor the repository
-# carries (downloads/dm32-codeplug-editor-offline.zip) packed into installers. Runs by hand (Actions > Desktop
-# editor) or on every push to the electron/ layer; the artifacts land on the run, and a release carries them.
+# carries (downloads/dm32-codeplug-editor-offline.zip) packed into installers. Runs only by hand (Actions > Desktop
+# editor > Run workflow); the artifacts land on the run, and a release carries them.
 name: Desktop editor
 
 on:
   workflow_dispatch:
-  push:
-    paths: ["electron/**", "tools/offline_zip.py", ".github/workflows/desktop.yml"]
 
 permissions:
   contents: write
